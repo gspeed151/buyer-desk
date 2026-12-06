@@ -1,0 +1,11 @@
+node_modules/
+.next/
+data/*.db
+data/*.db-*
+backups/
+.env
+.env.local
+dist/
+*.log
+.DS_Store
+runtime/
