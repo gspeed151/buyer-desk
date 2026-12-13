@@ -17,7 +17,7 @@ export default function AppraisalPage() {
   const practice = !getSettings().value.general.storeAiApproved;
   const c = db().select().from(s.cases).where(eq(s.cases.isPractice, practice)).orderBy(desc(s.cases.createdAt)).get();
   const rules = db().select().from(s.walkawayRules).orderBy(asc(s.walkawayRules.sortOrder)).all();
-  if (!c) return (<><PageHeader title="Appraisal"><Link href="/appraisal/printout" className="no-print text-sm">New pre-appraisal sheet</Link></PageHeader><Empty>No cases yet.</Empty></>);
+  if (!c) return (<><PageHeader title="Appraisal"><Link href="/appraisal/printout" className="no-print text-sm">VIN decoder and pre-appraisal sheet</Link></PageHeader><Empty>No cases yet.</Empty></>);
   const items = db().select().from(s.caseItems).where(eq(s.caseItems.caseId, c.id)).all();
   const issues = db().select().from(s.knownIssues).all().filter((i) => i.models.includes(c.model) && i.yearFrom <= c.year && c.year <= i.yearTo);
   const walk = items.find((i) => i.result === "walk_away");
@@ -26,7 +26,7 @@ export default function AppraisalPage() {
   return (
     <>
       <PageHeader title="Appraisal" lead="One case per car. Each clue gets PASS, FLAG or WALK-AWAY. Any walk-away turns the case red.">
-        <Link href="/appraisal/printout" className="no-print rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white no-underline dark:bg-zinc-100 dark:text-zinc-900">New pre-appraisal sheet</Link>
+        <Link href="/appraisal/printout" className="no-print rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white no-underline dark:bg-zinc-100 dark:text-zinc-900">VIN decoder and pre-appraisal sheet</Link>
         <PrintButton label="Print case sheet" />
       </PageHeader>
       <Card className={walk ? "border-red-400" : ""}>
@@ -47,7 +47,7 @@ export default function AppraisalPage() {
             <Card key={n} title={`${n}. ${name}`}>
               {n === 8 ? (
                 <div className="text-sm">
-                  <p className="text-zinc-600 dark:text-zinc-400">Open recall campaigns auto-fill here once the NHTSA feed is connected (Phase 1).</p>
+                  <p className="text-zinc-600 dark:text-zinc-400">Build a sheet on the <Link href="/appraisal/printout" className="text-sky-700 underline dark:text-sky-400">VIN decoder</Link> to see the recall campaigns for this year and model.</p>
                   <a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noreferrer" className="mt-1 inline-block text-sky-700 underline dark:text-sky-400">Check this VIN on the NHTSA lookup</a>
                   {its.map((i) => <div key={i.id} className="mt-2 flex items-center justify-between gap-2"><span>{i.item}</span><Badge tone={RESULT[i.result].tone}>{RESULT[i.result].label}</Badge></div>)}
                 </div>

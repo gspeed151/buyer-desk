@@ -66,4 +66,4 @@ Rules: requests to one site are at least 3 seconds apart (`general.minSecondsBet
 
 ## Pre-appraisal sheet
 
-Appraisal, then **New pre-appraisal sheet** (`/appraisal/printout`). Type a VIN (or a partial with `*`) or a year and model, press Build, then Print. Letter size, two pages. The customer name prints but is never saved or sent to the server.
+**VIN decoder** in the left menu (`/appraisal/printout`), also linked from the Appraisal page. Type a VIN (or a partial with `*`) or a year and model, press Build, then Print. Letter size, two pages. The customer name prints but is never saved or sent to the server.
