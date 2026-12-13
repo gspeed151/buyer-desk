@@ -10,6 +10,24 @@ const cents = z.number().int();
 const rate = z.number().min(0).max(1);
 const sourced = <T extends z.ZodTypeAny>(v: T) => z.object({ value: v, source: z.string() });
 
+/** The feeds that run while the app is open (BUILD_SHEET 6.1, 6.2). Every URL and interval is editable in Settings. */
+export function defaultFeeds(): Record<string, { enabled: boolean; url: string; schedule: string }> {
+  return {
+    "nissan-usa-news": { enabled: true, url: "https://usa.nissannews.com/en-US/rss", schedule: "every 3h" },
+    "nissan-global-news": { enabled: false, url: "https://global.nissannews.com/en/rss", schedule: "every 3h" },
+    "nhtsa-recalls": { enabled: true, url: "https://api.nhtsa.gov/recalls/recallsByVehicle", schedule: "every 24h" },
+    "nhtsa-complaints": { enabled: true, url: "https://api.nhtsa.gov/complaints/complaintsByVehicle", schedule: "every 168h" },
+    "fred-cpi": { enabled: true, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUSR0000SETA02", schedule: "every 24h" },
+  };
+}
+
+/** "every 3h" or "3h" to hours; anything unreadable means once a day. */
+export function scheduleHours(schedule: string): number {
+  const m = schedule.match(/(\d+(?:\.\d+)?)\s*h/i);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : 24;
+}
+
 export const settingsSchema = z.object({
   general: z.object({
     appName: z.string().default("Buyer Desk"),
@@ -18,6 +36,8 @@ export const settingsSchema = z.object({
     timezone: z.string().default("America/Los_Angeles"),
     practiceMode: z.boolean().default(true),
     storeAiApproved: z.boolean().default(false),
+    // Politeness floor for every outside request (AGENTS.md: 3 seconds per domain minimum).
+    minSecondsBetweenRequests: z.number().min(0).default(3),
   }),
   goals: z.object({
     buysPerWeek: z.number().int().default(3),
@@ -63,10 +83,11 @@ export const settingsSchema = z.object({
     questionsPerDay: z.number().int().default(10),
     repeatDays: z.array(z.number().int()).default([1, 3, 7]),
   }),
+  // schedule is "every Nh" (hours). Turn a feed off here and it is skipped with no error.
   feeds: z.record(
     z.string(),
     z.object({ enabled: z.boolean(), url: z.string(), schedule: z.string() }),
-  ).default({}),
+  ).default(() => defaultFeeds()),
   lotradar: z.object({
     salesWindowDays: z.number().int().default(90),
     fastSaleDays: z.number().int().default(30),

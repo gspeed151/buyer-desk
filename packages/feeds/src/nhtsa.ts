@@ -121,3 +121,48 @@ export async function fetchRecalls(make: string, model: string, year: number, op
   if (!res.ok) throw new Error(`NHTSA recalls HTTP ${res.status}`);
   return res.json();
 }
+
+/**
+ * Owner complaints by vehicle (BUILD_SHEET 6.1). Shape confirmed live 2026-12-13 (2019 Altima, 237 rows):
+ * `{count, message, results[]}` where each result has odiNumber, manufacturer, crash, fire, numberOfInjuries,
+ * numberOfDeaths, dateOfIncident, dateComplaintFiled, vin, components, summary, products[]. We keep only counts
+ * per component. `components` joins several parts with a bare comma ("AIR BAGS,SEAT BELTS") while one part can
+ * hold a comma plus space ("FUEL SYSTEM, GASOLINE"), so the split is on commas with no space after them.
+ * The probe for a 2005 Frontier answered `{count:0, ...}` with HTTP 400, so a 400 with a JSON body means "no rows".
+ */
+export const COMPLAINTS_BASE = "https://api.nhtsa.gov/complaints/complaintsByVehicle";
+
+export function complaintsUrl(make: string, model: string, year: number) {
+  const q = new URLSearchParams({ make, model, modelYear: String(year) });
+  return `${COMPLAINTS_BASE}?${q}`;
+}
+
+export interface ComplaintSummary { component: string; count: number }
+
+export function parseComplaints(body: unknown): { total: number; byComponent: ComplaintSummary[] } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const rows = ((b.results ?? b.Results ?? []) as Record<string, unknown>[]);
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const comps = String(r.components ?? r.Components ?? "").split(/,(?!\s)/).map((c) => c.trim().toUpperCase()).filter(Boolean);
+    for (const c of comps.length ? comps : ["UNKNOWN"]) counts.set(c, (counts.get(c) ?? 0) + 1);
+  }
+  const byComponent = [...counts].map(([component, count]) => ({ component, count })).sort((a, b) => b.count - a.count || a.component.localeCompare(b.component));
+  return { total: rows.length, byComponent };
+}
+
+export async function fetchComplaints(make: string, model: string, year: number, opts: { fetch?: typeof fetch; timeoutMs?: number } = {}): Promise<unknown> {
+  const f = opts.fetch ?? fetch;
+  const res = await f(complaintsUrl(make, model, year), { signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
+  const text = await res.text();
+  if (!res.ok && res.status !== 400) throw new Error(`NHTSA complaints HTTP ${res.status}`);
+  try { return JSON.parse(text); } catch { throw new Error(`NHTSA complaints HTTP ${res.status} with a non-JSON body`); }
+}
+
+/** NHTSA writes ReportReceivedDate as day/month/year ("20/05/2010"). Returns YYYY-MM-DD or null. */
+export function nhtsaDateToIso(d: string | null | undefined): string | null {
+  const m = (d ?? "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const [, dd, mm, yyyy] = m;
+  return `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+}

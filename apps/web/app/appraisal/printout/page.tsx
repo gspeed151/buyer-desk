@@ -4,6 +4,8 @@ import { db, getSettings } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { PrintoutBuilder } from "./builder";
 
+export const metadata = { title: "Pre-appraisal sheet" };
+
 export const dynamic = "force-dynamic";
 
 export default function PrintoutPage() {

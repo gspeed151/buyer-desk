@@ -1,7 +1,12 @@
 import Link from "next/link";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import { nhtsaDateToIso } from "@bd/feeds";
 import { db, s } from "@/lib/db";
-import { Card, PageHeader, SeverityBadge, StatusBadge, NotStarted, Badge, TableWrap, Empty } from "@/components/ui";
+import { feedHealth, feedById } from "@/lib/feeds";
+import { fmtDate } from "@/lib/dates";
+import { Card, PageHeader, SeverityBadge, StatusBadge, NotStarted, Badge, TableWrap, Empty, Updated } from "@/components/ui";
+
+export const metadata = { title: "Nissan Intel" };
 
 const TABS = [
   { key: "issues", label: "Known issues" },
@@ -33,7 +38,7 @@ export default async function NissanPage({ searchParams }: { searchParams: SP })
       {tab === "issues" && <Issues sp={sp} />}
       {tab === "generations" && <Generations />}
       {tab === "verify" && <Verify />}
-      {tab === "feeds" && <Feeds />}
+      {tab === "feeds" && <Feeds sp={sp} />}
     </>
   );
 }
@@ -160,17 +165,89 @@ function Verify() {
   );
 }
 
-function Feeds() {
+function Feeds({ sp }: { sp: Awaited<SP> }) {
+  const health = feedHealth();
+  const newsFeed = feedById(health, "nissan-usa-news");
+  const globalFeed = feedById(health, "nissan-global-news");
+  const recallFeed = feedById(health, "nhtsa-recalls");
+  const complaintFeed = feedById(health, "nhtsa-complaints");
+  const model = sp.model ?? "";
+  const models = [...new Set(db().select({ model: s.vehicleGenerations.model }).from(s.vehicleGenerations).all().flatMap((g) => g.model.split("/").map((m) => m.trim())))].sort();
+
+  let news = db().select().from(s.newsItems).orderBy(desc(s.newsItems.publishedAt)).limit(200).all();
+  if (model) news = news.filter((n) => (n.tags ?? []).includes(`model:${model}`));
+  news = news.slice(0, 25);
+
+  let recalls = db().select().from(s.recalls).all().map((r) => ({ ...r, iso: nhtsaDateToIso(r.reportReceivedDate) ?? "" }));
+  if (model) recalls = recalls.filter((r) => r.model === model);
+  recalls.sort((a, b) => b.iso.localeCompare(a.iso) || b.modelYear - a.modelYear);
+  const recallVehicles = new Set(recalls.map((r) => `${r.model}|${r.modelYear}`)).size;
+  recalls = recalls.slice(0, 25);
+
+  let complaints = db().select().from(s.complaintsSummary).all();
+  if (model) complaints = complaints.filter((c) => c.model === model);
+  const byPart = new Map<string, { count: number; years: Set<number> }>();
+  for (const c of complaints) {
+    const e = byPart.get(c.component) ?? { count: 0, years: new Set<number>() };
+    e.count += c.count; e.years.add(c.modelYear);
+    byPart.set(c.component, e);
+  }
+  const topParts = [...byPart].sort((a, b) => b[1].count - a[1].count).slice(0, 12);
+  const complaintTotal = complaints.reduce((a, c) => a + c.count, 0);
+  const complaintVehicles = new Set(complaints.map((c) => `${c.model}|${c.modelYear}`)).size;
+
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <NotStarted title="Lineup and trims" phase="Phase 1" href="/settings/connections">Model names come from the free government vPIC list. Trims, MSRP and features stay empty until you add them with a cited source.</NotStarted>
-      <NotStarted title="Nissan news" phase="Phase 1" href="/settings/connections">Nissan newsroom headlines, tagged by model.</NotStarted>
-      <NotStarted title="Recalls" phase="Phase 1" href="/settings/connections">Daily NHTSA recall pull for every Nissan model from the last 15 years, with alerts on new campaigns.</NotStarted>
-      <NotStarted title="Complaints" phase="Phase 1, probe first" href="/settings/connections">NHTSA owner complaints grouped by part.</NotStarted>
-      <NotStarted title="Incentives" phase="Phase 1 manual form, Phase 6 paid feed">Typed in by hand with a source link. Expired rows grey out.</NotStarted>
-      <Card title="Not on this page">
-        <p className="text-sm">Incentive amounts, MSRP and repair costs are never filled in by the app without a cited source. <Badge tone="gray">No invented facts</Badge></p>
-      </Card>
+    <div className="space-y-4">
+      <form className="no-print flex flex-wrap items-end gap-3 text-sm" method="get">
+        <input type="hidden" name="tab" value="feeds" />
+        <label className="flex flex-col gap-1">Model
+          <select name="model" defaultValue={model} className="rounded-md border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900">
+            <option value="">All models</option>{models.map((m) => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <button className="rounded-md bg-zinc-900 px-3 py-1.5 text-white dark:bg-zinc-100 dark:text-zinc-900">Show</button>
+        <Link href="/nissan?tab=feeds" className="py-1.5">Clear</Link>
+      </form>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card title="Nissan news" right={<Updated at={newsFeed.lastSuccessAt} stale={newsFeed.stale} enabled={newsFeed.enabled} failures={newsFeed.consecutiveFailures} />}>
+          {news.length ? (
+            <ul className="space-y-2 text-sm">{news.map((n) => (
+              <li key={n.id}>
+                <a href={n.url} target="_blank" rel="noreferrer" className="text-sky-700 underline dark:text-sky-400">{n.title}</a>
+                <div className="flex flex-wrap items-center gap-1 text-xs text-zinc-500">{fmtDate(n.publishedAt)} · {n.source === "nissan-global-news" ? "global" : "USA"}{(n.tags ?? []).filter((x) => x.startsWith("model:")).map((x) => <Badge key={x} tone="blue">{x.slice(6)}</Badge>)}</div>
+              </li>
+            ))}</ul>
+          ) : <Empty>{model ? `No headlines mention the ${model} yet.` : "No headlines yet. They arrive from the Nissan USA newsroom RSS about 20 seconds after Buyer Desk starts, then every 3 hours."}</Empty>}
+          <p className="mt-2 text-xs text-zinc-500">Titles, dates, links and topic tags only. Global newsroom feed: {globalFeed.enabled ? "on" : "off (turn on in Settings under feeds)"}.</p>
+        </Card>
+        <Card title="Recalls" right={<Updated at={recallFeed.lastSuccessAt} stale={recallFeed.stale} enabled={recallFeed.enabled} failures={recallFeed.consecutiveFailures} />}>
+          {recalls.length ? (
+            <>
+              <p className="mb-2 text-xs text-zinc-500">Newest {recalls.length} campaigns{model ? ` for the ${model}` : ""} across {recallVehicles} model years on file. The pre-appraisal sheet shows the full list for one vehicle.</p>
+              <TableWrap><table>
+                <thead><tr><th>Filed</th><th>Vehicle</th><th>Component and campaign</th></tr></thead>
+                <tbody>{recalls.map((r) => <tr key={r.id}><td className="whitespace-nowrap">{fmtDate(r.iso || null) || r.reportReceivedDate}</td><td className="whitespace-nowrap">{r.modelYear} {r.model}</td><td>{r.component}{r.parkIt && <> <Badge tone="red">Park it</Badge></>}<div className="font-mono text-xs text-zinc-500">{r.campaignNumber}</div></td></tr>)}</tbody>
+              </table></TableWrap>
+            </>
+          ) : <Empty>{model ? `No recalls on file for the ${model} yet.` : "No recalls on file yet. The daily pull asks NHTSA about every catalog model from the last 15 years and takes about 10 minutes."}</Empty>}
+        </Card>
+        <Card title="Complaints by part" right={<Updated at={complaintFeed.lastSuccessAt} stale={complaintFeed.stale} enabled={complaintFeed.enabled} failures={complaintFeed.consecutiveFailures} />}>
+          {topParts.length ? (
+            <>
+              <p className="mb-2 text-xs text-zinc-500">{complaintTotal.toLocaleString()} owner complaints to NHTSA across {complaintVehicles} model years{model ? ` of the ${model}` : ""}. Counts, not verdicts: a popular model collects more complaints.</p>
+              <TableWrap><table>
+                <thead><tr><th>Part</th><th className="text-right">Complaints</th><th>Model years</th></tr></thead>
+                <tbody>{topParts.map(([part, e]) => { const ys = [...e.years].sort(); return <tr key={part}><td>{part}</td><td className="text-right tabular-nums">{e.count.toLocaleString()}</td><td className="whitespace-nowrap text-xs text-zinc-500">{ys.length > 1 ? `${ys[0]} to ${ys[ys.length - 1]}` : ys[0]}</td></tr>; })}</tbody>
+              </table></TableWrap>
+            </>
+          ) : <Empty>{complaintFeed.lastSuccessAt ? `No complaints on file${model ? ` for the ${model}` : ""}.` : "No complaints on file yet. The weekly pull asks NHTSA about every catalog model from the last 15 years and takes about 10 minutes."}</Empty>}
+        </Card>
+        <NotStarted title="Lineup and trims" phase="Phase 1" href="/settings/connections">Model names come from the free government vPIC list. Trims, MSRP and features stay empty until you add them with a cited source.</NotStarted>
+        <NotStarted title="Incentives" phase="Phase 1 manual form, Phase 6 paid feed">Typed in by hand with a source link. Expired rows grey out.</NotStarted>
+        <Card title="Not on this page">
+          <p className="text-sm">Incentive amounts, MSRP and repair costs are never filled in by the app without a cited source. <Badge tone="gray">No invented facts</Badge></p>
+        </Card>
+      </div>
     </div>
   );
 }

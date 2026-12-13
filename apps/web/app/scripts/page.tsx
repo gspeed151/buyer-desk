@@ -3,6 +3,8 @@ import { lintCopy } from "@bd/core";
 import { Card, PageHeader, Badge, NotStarted } from "@/components/ui";
 import { CopyButton } from "@/components/copy-button";
 
+export const metadata = { title: "Scripts" };
+
 const TYPE: Record<string, string> = { first_text: "First text", follow_up_text: "Follow-up text", voicemail: "Voicemail", video_script: "Video script", visit_confirmation: "Visit confirmation", handoff_note: "Handoff note" };
 
 export default function ScriptsPage() {

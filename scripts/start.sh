@@ -10,6 +10,17 @@ if curl -fs -o /dev/null "$URL"; then
   open "$URL"; exit 0
 fi
 
+# Pick up merged updates from GitHub when on main. Never prompts for a password; offline just means "start what is here".
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)"
+if [ "$BRANCH" = "main" ]; then
+  echo "Checking GitHub for updates..."
+  if GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --ff-only --quiet origin main 2>/tmp/buyerdesk-pull.err; then
+    echo "Up to date."
+  else
+    echo "Could not check for updates (offline, or GitHub asked for a login). Starting the version already on the drive."
+  fi
+fi
+
 CURRENT_REV="$(git rev-parse HEAD 2>/dev/null || echo none)"
 if [ ! -x "$RUNTIME/node/bin/node" ] || [ ! -d "$ROOT/apps/web/.next" ] || [ "$(cat "$RUNTIME/built-rev" 2>/dev/null)" != "$CURRENT_REV" ]; then
   "$ROOT/scripts/setup.sh"
