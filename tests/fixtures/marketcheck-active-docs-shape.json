@@ -1,0 +1,9 @@
+{
+  "_note": "Made-up listings in the shape documented at docs.marketcheck.com/docs/api/cars/inventory/inventory-search (retrieved 2026-12-13). Replace with a real probe file once a key exists.",
+  "num_found": 37,
+  "listings": [
+    { "id": "ex-1", "vin": "1N4BL4DV0KC000001", "heading": "2019 Nissan Altima 2.5 SV", "price": 18995, "miles": 48210, "dom": 12, "dist": 4.2, "vdp_url": "https://example.com/listing/1", "dealer": { "name": "Example Motors", "city": "Bellevue", "state": "WA" }, "build": { "year": 2019, "make": "Nissan", "model": "Altima", "trim": "2.5 SV" } },
+    { "id": "ex-2", "vin": "1N4BL4CV0KC000002", "heading": "2019 Nissan Altima 2.5 S", "price": "16450", "miles": 77800, "dom": 41, "dist": 22.9, "dealer": { "name": "Sample Auto", "city": "Everett", "state": "WA" }, "build": { "year": 2019, "make": "Nissan", "model": "Altima", "trim": "2.5 S" } },
+    { "id": "ex-3", "vin": "1N4BL4EV0KC000003", "price": 0, "miles": 30500, "dom": 3, "dist": 61.0, "dealer": { "name": "Placeholder Cars", "city": "Tacoma", "state": "WA" }, "build": { "year": 2019, "make": "Nissan", "model": "Altima", "trim": "2.5 SL" } }
+  ]
+}

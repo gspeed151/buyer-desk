@@ -5,3 +5,4 @@ export * from "./copylint";
 export * from "./vin";
 export * from "./settings";
 export * from "./printout";
+export * from "./comps";

@@ -70,6 +70,9 @@ export function PrintoutBuilder({ models, practice }: { models: string[]; practi
           <button type="submit" disabled={pending} className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900">{pending ? "Working..." : "Build sheet"}</button>
           <button type="button" disabled={!sheet} onClick={() => window.print()} className="rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">Print</button>
           <button type="button" disabled={!sheet || pending} onClick={save} className="rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">Save as a case</button>
+          {sheet && (sheet.vin || (sheet.year && sheet.model)) && (
+            <a href={`/comps?${new URLSearchParams(sheet.vin && !sheet.vin.includes("*") ? { vin: sheet.vin, ...(digits(header.miles) && { miles: digits(header.miles) }) } : { year: String(sheet.year ?? ""), model: sheet.model ?? "", ...(digits(header.miles) && { miles: digits(header.miles) }) }).toString()}`} className="rounded-md border border-zinc-300 px-4 py-2 text-sm no-underline dark:border-zinc-700">Market comps for this car</a>
+          )}
           {msg && <span className="text-sm" role="status">{msg}</span>}
         </div>
       </form>
