@@ -10,8 +10,15 @@ if curl -fs -o /dev/null "$URL"; then
   open "$URL"; exit 0
 fi
 
-# Pick up merged updates from GitHub when on main. Never prompts for a password; offline just means "start what is here".
+# A test branch left behind by a Remote Control session should not stick: go back to main when nothing is half-edited.
+# (The branch itself stays in git. Set BUYERDESK_KEEP_BRANCH=1 to test a branch on the drive.)
 BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)"
+if [[ "$BRANCH" == claude/* ]] && [ "${BUYERDESK_KEEP_BRANCH:-}" != "1" ] && [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+  echo "This copy was left on a test branch ($BRANCH). Switching back to main."
+  git checkout --quiet main && BRANCH=main
+fi
+
+# Pick up merged updates from GitHub when on main. Never prompts for a password; offline just means "start what is here".
 if [ "$BRANCH" = "main" ]; then
   echo "Checking GitHub for updates..."
   if GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 pull --ff-only --quiet origin main 2>/tmp/buyerdesk-pull.err; then

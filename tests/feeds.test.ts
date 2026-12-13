@@ -6,10 +6,10 @@ import { eq } from "drizzle-orm";
 import { resetDb } from "../packages/db/src/reset";
 import { openDb } from "../packages/db/src/client";
 import * as s from "../packages/db/src/schema";
-import { catalogVehicles, isDue, runDueFeeds, runFeed, readSettings, upsertRecalls } from "../packages/db/src/feeds";
+import { INTERRUPTED_MESSAGE, catalogVehicles, closeInterruptedRuns, isDue, runDueFeeds, runFeed, readSettings, upsertRecalls } from "../packages/db/src/feeds";
 import { parseRss, parseRssDate, tagModels, decodeEntities } from "../packages/feeds/src/rss";
 import { parseFredCsv, cpiChange } from "../packages/feeds/src/fred";
-import { parseComplaints, parseRecalls, nhtsaDateToIso } from "../packages/feeds/src/nhtsa";
+import { fetchRecalls, parseComplaints, parseNhtsaBody, parseRecalls, nhtsaDateToIso } from "../packages/feeds/src/nhtsa";
 import { scheduleHours, defaultFeeds } from "../packages/core/src/settings";
 
 const fx = (name: string) => fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8");
@@ -104,6 +104,17 @@ describe("NHTSA complaints and recall dates", () => {
     expect(parseComplaints(null)).toEqual({ total: 0, byComponent: [] });
   });
 
+  it("treats NHTSA's HTTP 400 plus an empty results list as no rows, and anything else as a failure", async () => {
+    const empty = '{"Count":0,"Message":"Results returned successfully","results":[]}';
+    expect(parseNhtsaBody(400, empty, "recalls")).toEqual({ Count: 0, Message: "Results returned successfully", results: [] });
+    expect(parseNhtsaBody(200, recallsJson, "recalls")).toMatchObject({ Count: 6 });
+    expect(() => parseNhtsaBody(400, '{"message":"bad request"}', "recalls")).toThrow(/NHTSA recalls HTTP 400/);
+    expect(() => parseNhtsaBody(500, empty, "complaints")).toThrow(/HTTP 500/);
+    expect(() => parseNhtsaBody(200, "<html>maintenance</html>", "recalls")).toThrow(/non-JSON body/);
+    const f: typeof fetch = async () => new Response(empty, { status: 400, headers: { "content-type": "application/json" } });
+    expect(parseRecalls(await fetchRecalls("Nissan", "370Z", 2012, { fetch: f }))).toEqual([]);
+  });
+
   it("reads NHTSA day/month/year dates", () => {
     expect(nhtsaDateToIso("20/05/2010")).toBe("2010-05-20");
     expect(nhtsaDateToIso("3/7/2007")).toBe("2007-07-03");
@@ -147,7 +158,9 @@ const fakeFetch: typeof fetch = async (input) => {
   if (url.startsWith("https://fred.stlouisfed.org/graph/fredgraph.csv")) return ok(fredCsv, "application/csv");
   if (url.startsWith("https://api.nhtsa.gov/recalls/recallsByVehicle")) {
     const u = new URL(url);
-    return ok(u.searchParams.get("model") === "Frontier" && u.searchParams.get("modelYear") === "2026" ? recallsJson : JSON.stringify({ Count: 0, Message: "Results returned successfully", results: [] }));
+    if (u.searchParams.get("model") === "Frontier" && u.searchParams.get("modelYear") === "2026") return ok(recallsJson);
+    // Live NHTSA (2026-12-13, 2012 370Z): no recalls comes back as HTTP 400 with a normal body
+    return new Response(JSON.stringify({ Count: 0, Message: "Results returned successfully", results: [] }), { status: 400, headers: { "content-type": "application/json" } });
   }
   if (url.startsWith("https://api.nhtsa.gov/complaints/complaintsByVehicle")) {
     const u = new URL(url);
@@ -266,6 +279,19 @@ describe("Feed runner", () => {
     const forced = await runFeed(db, "nissan-global-news", deps, { force: true });
     expect(forced.status).toBe("ok");
     expect(forced.inserted).toBeGreaterThan(10);
+    sqlite.close();
+  });
+
+  it("marks runs left 'running' by a stopped app as interrupted", () => {
+    const { db, sqlite } = openDb(file);
+    const started = "2026-12-13T05:00:00.000Z";
+    const row = db.insert(s.jobRuns).values({ job: "feed:nhtsa-recalls", startedAt: started, status: "running" }).returning({ id: s.jobRuns.id }).get();
+    expect(closeInterruptedRuns(db, new Date("2026-12-13T05:10:00.000Z"))).toBe(1);
+    const after = db.select().from(s.jobRuns).where(eq(s.jobRuns.id, row.id)).get()!;
+    expect(after.status).toBe("failed");
+    expect(after.error).toBe(INTERRUPTED_MESSAGE);
+    expect(after.durationMs).toBe(600000);
+    expect(closeInterruptedRuns(db)).toBe(0);
     sqlite.close();
   });
 

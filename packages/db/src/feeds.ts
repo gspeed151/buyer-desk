@@ -11,7 +11,7 @@ import path from "node:path";
 import { and, desc, eq } from "drizzle-orm";
 import { defaultFeeds, defaultSettings, scheduleHours, settingsSchema, type Settings } from "@bd/core";
 import {
-  FRED_USED_CARS, complaintsUrl, fetchText, parseComplaints, parseFredCsv, parseRecalls, parseRss, recallsUrl, tagModels,
+  FRED_USED_CARS, complaintsUrl, fetchText, parseComplaints, parseFredCsv, parseNhtsaBody, parseRecalls, parseRss, recallsUrl, tagModels,
   type NewsItem, type RecallRow,
 } from "@bd/feeds";
 import { dbPath, openDb, type DB } from "./client";
@@ -235,15 +235,14 @@ async function runPerVehicle(ctx: Ctx, feedId: "nhtsa-recalls" | "nhtsa-complain
     try {
       await polite(url, ctx.deps.minGapMs);
       ctx.counts.requests++;
-      const body = await withRetry(async () => {
+      const what = feedId === "nhtsa-recalls" ? "recalls" : "complaints";
+      const { text, json } = await withRetry(async () => {
         const res = await ctx.deps.fetch(url, { headers: { "user-agent": "BuyerDesk/0.1 (personal research tool; polite feed reader)" }, signal: AbortSignal.timeout(15000) });
         const text = await res.text();
-        // NHTSA answers a complaints query with no rows as HTTP 400 plus a normal JSON body (2026-12-13 probe).
-        if (!res.ok && !(feedId === "nhtsa-complaints" && res.status === 400)) throw new Error(`HTTP ${res.status}`);
-        return text;
+        // "No rows" arrives as HTTP 400 with a normal JSON body; parseNhtsaBody lets that through and throws on real errors.
+        return { text, json: parseNhtsaBody(res.status, text, what) };
       }, ctx.deps.retryDelayMs);
-      saveRaw(ctx.deps.rawDir, feedId, `${v.model}-${v.year}.json`, body, ctx.now);
-      const json = JSON.parse(body);
+      saveRaw(ctx.deps.rawDir, feedId, `${v.model}-${v.year}.json`, text, ctx.now);
       if (feedId === "nhtsa-recalls") {
         const r = upsertRecalls(ctx.db, v, parseRecalls(json), at);
         ctx.counts.inserted += r.inserted; ctx.counts.updated += r.updated;
@@ -278,6 +277,20 @@ export function isDue(status: typeof s.feedStatus.$inferSelect | undefined, hour
 
 const running = new Set<string>();
 export const isRunning = (feedId: string) => running.has(feedId);
+
+export const INTERRUPTED_MESSAGE = "Interrupted: Buyer Desk was stopped before this run finished";
+
+/** A run that was still "running" when the app stopped can never finish; mark it so Admin does not show it running forever. */
+export function closeInterruptedRuns(db: DB, now = new Date()): number {
+  const stuck = db.select({ id: s.jobRuns.id, startedAt: s.jobRuns.startedAt }).from(s.jobRuns).where(eq(s.jobRuns.status, "running")).all()
+    .filter((j) => !running.has(j.id));
+  const at = now.toISOString();
+  for (const j of stuck) {
+    const started = Date.parse(j.startedAt);
+    db.update(s.jobRuns).set({ status: "failed", error: INTERRUPTED_MESSAGE, finishedAt: at, durationMs: Number.isFinite(started) ? Math.max(0, now.getTime() - started) : null }).where(eq(s.jobRuns.id, j.id)).run();
+  }
+  return stuck.length;
+}
 
 /** Runs one feed now (ignores the schedule, honours the enabled switch unless force). */
 export async function runFeed(db: DB, feedId: FeedId, deps: FeedDeps = {}, opts: { force?: boolean } = {}): Promise<FeedRunResult> {
@@ -344,6 +357,15 @@ export function startFeedScheduler(opts: { intervalMs?: number; firstDelayMs?: n
   if (process.env.BUYERDESK_FEEDS === "off") return false;
   if (g.__bdFeedTimer) return false;
   const log = opts.log ?? ((l) => console.log(`[feeds] ${l}`));
+  try {
+    const { db, sqlite } = openDb();
+    try {
+      const n = closeInterruptedRuns(db);
+      if (n) log(`marked ${n} unfinished run(s) from last time as interrupted`);
+    } finally { sqlite.close(); }
+  } catch (e) {
+    log(`could not tidy old runs: ${String(e)}`);
+  }
   let busy = false;
   const tick = async () => {
     if (busy) return;

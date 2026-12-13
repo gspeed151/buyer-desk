@@ -115,11 +115,30 @@ export function parseRecalls(body: unknown): RecallRow[] {
   })).filter((r) => r.campaignNumber);
 }
 
+/**
+ * NHTSA answers "no rows for this vehicle" as HTTP 400 with a normal JSON body: recalls give
+ * `{Count:0, Message:"Results returned successfully", results:[]}` and complaints the lowercase twin
+ * (seen live 2026-12-13 for a 2012 370Z and a 2005 Frontier). That is data, not a failure. Any other 400,
+ * a non-JSON body, or a 5xx is a failure, so the feed health page can show it.
+ */
+export function parseNhtsaBody(status: number, text: string, what: string): unknown {
+  let json: unknown = null;
+  try { json = JSON.parse(text); } catch { json = null; }
+  const ok = status >= 200 && status < 300;
+  if (ok && json !== null) return json;
+  const r = json as { results?: unknown; Results?: unknown } | null;
+  if (status === 400 && r && typeof r === "object" && (Array.isArray(r.results) || Array.isArray(r.Results))) return json;
+  throw new Error(`NHTSA ${what} HTTP ${status}${json === null ? " with a non-JSON body" : ""}`);
+}
+
+export async function readNhtsaBody(res: Response, what: string): Promise<unknown> {
+  return parseNhtsaBody(res.status, await res.text(), what);
+}
+
 export async function fetchRecalls(make: string, model: string, year: number, opts: { fetch?: typeof fetch; timeoutMs?: number } = {}): Promise<unknown> {
   const f = opts.fetch ?? fetch;
   const res = await f(recallsUrl(make, model, year), { signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
-  if (!res.ok) throw new Error(`NHTSA recalls HTTP ${res.status}`);
-  return res.json();
+  return readNhtsaBody(res, "recalls");
 }
 
 /**
@@ -128,7 +147,7 @@ export async function fetchRecalls(make: string, model: string, year: number, op
  * numberOfDeaths, dateOfIncident, dateComplaintFiled, vin, components, summary, products[]. We keep only counts
  * per component. `components` joins several parts with a bare comma ("AIR BAGS,SEAT BELTS") while one part can
  * hold a comma plus space ("FUEL SYSTEM, GASOLINE"), so the split is on commas with no space after them.
- * The probe for a 2005 Frontier answered `{count:0, ...}` with HTTP 400, so a 400 with a JSON body means "no rows".
+ * An empty answer comes back as HTTP 400 with a normal body; see parseNhtsaBody.
  */
 export const COMPLAINTS_BASE = "https://api.nhtsa.gov/complaints/complaintsByVehicle";
 
@@ -154,9 +173,7 @@ export function parseComplaints(body: unknown): { total: number; byComponent: Co
 export async function fetchComplaints(make: string, model: string, year: number, opts: { fetch?: typeof fetch; timeoutMs?: number } = {}): Promise<unknown> {
   const f = opts.fetch ?? fetch;
   const res = await f(complaintsUrl(make, model, year), { signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
-  const text = await res.text();
-  if (!res.ok && res.status !== 400) throw new Error(`NHTSA complaints HTTP ${res.status}`);
-  try { return JSON.parse(text); } catch { throw new Error(`NHTSA complaints HTTP ${res.status} with a non-JSON body`); }
+  return readNhtsaBody(res, "complaints");
 }
 
 /** NHTSA writes ReportReceivedDate as day/month/year ("20/05/2010"). Returns YYYY-MM-DD or null. */
