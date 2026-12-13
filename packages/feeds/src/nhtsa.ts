@@ -123,10 +123,12 @@ export async function fetchRecalls(make: string, model: string, year: number, op
 }
 
 /**
- * Owner complaints by vehicle (BUILD_SHEET 6.1, PROBE). The 2026-12-13 probe for a 2005 Frontier answered
- * `{count:0, message:"Results returned successfully", results:[]}` with HTTP 400, so the parser accepts
- * both `count`/`results` and NHTSA's capitalised spelling, and treats a 400 with a JSON body as "no rows".
- * Each result's `components` is a comma-separated string per the NHTSA docs; we only keep counts per component.
+ * Owner complaints by vehicle (BUILD_SHEET 6.1). Shape confirmed live 2026-12-13 (2019 Altima, 237 rows):
+ * `{count, message, results[]}` where each result has odiNumber, manufacturer, crash, fire, numberOfInjuries,
+ * numberOfDeaths, dateOfIncident, dateComplaintFiled, vin, components, summary, products[]. We keep only counts
+ * per component. `components` joins several parts with a bare comma ("AIR BAGS,SEAT BELTS") while one part can
+ * hold a comma plus space ("FUEL SYSTEM, GASOLINE"), so the split is on commas with no space after them.
+ * The probe for a 2005 Frontier answered `{count:0, ...}` with HTTP 400, so a 400 with a JSON body means "no rows".
  */
 export const COMPLAINTS_BASE = "https://api.nhtsa.gov/complaints/complaintsByVehicle";
 
@@ -142,7 +144,7 @@ export function parseComplaints(body: unknown): { total: number; byComponent: Co
   const rows = ((b.results ?? b.Results ?? []) as Record<string, unknown>[]);
   const counts = new Map<string, number>();
   for (const r of rows) {
-    const comps = String(r.components ?? r.Components ?? "").split(/\s*[,;]\s*/).map((c) => c.trim().toUpperCase()).filter(Boolean);
+    const comps = String(r.components ?? r.Components ?? "").split(/,(?!\s)/).map((c) => c.trim().toUpperCase()).filter(Boolean);
     for (const c of comps.length ? comps : ["UNKNOWN"]) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
   const byComponent = [...counts].map(([component, count]) => ({ component, count })).sort((a, b) => b.count - a.count || a.component.localeCompare(b.component));

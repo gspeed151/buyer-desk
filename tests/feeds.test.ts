@@ -82,16 +82,21 @@ describe("FRED used car price index CSV", () => {
 });
 
 describe("NHTSA complaints and recall dates", () => {
-  it("groups complaints by component from the documented shape", () => {
+  it("groups complaints by component from the live shape (2019 Altima, checked 2026-12-13)", () => {
+    const row = { manufacturer: "Nissan North America, Inc.", crash: false, fire: false, numberOfInjuries: 0, numberOfDeaths: 0, dateOfIncident: "12/01/2026", dateComplaintFiled: "12/08/2026", vin: "1N4BL4BV9KC", products: [{ type: "Vehicle", productYear: "2019", productMake: "NISSAN", productModel: "ALTIMA" }] };
     const body = {
-      count: 3, message: "Results returned successfully",
+      count: 4, message: "Results returned successfully",
       results: [
-        { odiNumber: 1, components: "POWER TRAIN", summary: "x" },
-        { odiNumber: 2, components: "POWER TRAIN,ENGINE", summary: "y" },
-        { odiNumber: 3, components: "", summary: "z" },
+        { ...row, odiNumber: 11783410, components: "UNKNOWN OR OTHER", summary: "x" },
+        { ...row, odiNumber: 11783411, components: "ELECTRICAL SYSTEM,ENGINE,FUEL/PROPULSION SYSTEM", summary: "y" },
+        { ...row, odiNumber: 11783412, components: "ENGINE AND ENGINE COOLING,FUEL SYSTEM, GASOLINE", summary: "z" },
+        { ...row, odiNumber: 11783413, components: "", summary: "w" },
       ],
     };
-    expect(parseComplaints(body)).toEqual({ total: 3, byComponent: [{ component: "POWER TRAIN", count: 2 }, { component: "ENGINE", count: 1 }, { component: "UNKNOWN", count: 1 }] });
+    expect(parseComplaints(body)).toEqual({ total: 4, byComponent: [
+      { component: "ELECTRICAL SYSTEM", count: 1 }, { component: "ENGINE", count: 1 }, { component: "ENGINE AND ENGINE COOLING", count: 1 },
+      { component: "FUEL SYSTEM, GASOLINE", count: 1 }, { component: "FUEL/PROPULSION SYSTEM", count: 1 }, { component: "UNKNOWN", count: 1 }, { component: "UNKNOWN OR OTHER", count: 1 },
+    ] });
   });
 
   it("treats the probe's empty 400 body as no rows, not an error", () => {

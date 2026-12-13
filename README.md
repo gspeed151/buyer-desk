@@ -8,7 +8,7 @@ The spec is [docs/BUILD_SHEET.md](docs/BUILD_SHEET.md). The rules every builder 
 
 1. Plug in AI_DRIVE and open the `BuyerDesk` folder.
 2. Double-click **Start Buyer Desk**. Your browser opens Buyer Desk.
-   The very first time on a new Mac it downloads a portable copy of Node into `runtime/` and builds the app (a few minutes, needs internet). Nothing is installed on the Mac itself.
+   It first checks GitHub for merged updates (skipped quietly when offline), and if there is a new version it rebuilds (a minute or two). The very first time on a new Mac it also downloads a portable copy of Node into `runtime/` (a few minutes, needs internet). Nothing is installed on the Mac itself.
 3. When you are done, double-click **Stop Buyer Desk**. It saves a backup, then tells you it is safe to eject.
 4. Eject AI_DRIVE before unplugging it.
 
