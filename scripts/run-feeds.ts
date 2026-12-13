@@ -4,7 +4,7 @@
  * pnpm feeds:run fred-cpi   runs one feed now (even if turned off)
  * Same code the app runs on its own every 10 minutes while open. Safe to run while the app is open.
  */
-import { FEED_IDS, isFeedId, openDb, runDueFeeds, runFeed, type FeedRunResult } from "../packages/db/src";
+import { FEED_IDS, closeInterruptedRuns, isFeedId, openDb, runDueFeeds, runFeed, type FeedRunResult } from "../packages/db/src";
 
 const args = process.argv.slice(2);
 const bad = args.filter((a) => a !== "--all" && !isFeedId(a));
@@ -15,6 +15,8 @@ if (bad.length) {
 const { db, sqlite } = openDb();
 const log = (l: string) => console.log(l);
 try {
+  const stuck = closeInterruptedRuns(db);
+  if (stuck) console.log(`Marked ${stuck} unfinished run(s) from last time as interrupted.`);
   const results: FeedRunResult[] = [];
   if (args.includes("--all")) for (const id of FEED_IDS) results.push(await runFeed(db, id, { log }));
   else if (args.length) for (const id of args.filter(isFeedId)) results.push(await runFeed(db, id, { log }, { force: true }));
