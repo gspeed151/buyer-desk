@@ -4,6 +4,8 @@ import { db, s, getSettings } from "@/lib/db";
 import { today, fmtDate } from "@/lib/dates";
 import { Card, PageHeader, Badge, TableWrap, Stat } from "@/components/ui";
 
+export const metadata = { title: "My Buys" };
+
 const SOURCE: Record<string, string> = { kbb_ico: "KBB ICO", kbb_estimate: "KBB estimate", store_campaign: "Store campaign", street: "Street", service_drive: "Service drive", trade_attempt: "Trade attempt", unknown: "Unknown" };
 
 export default function BuysPage() {

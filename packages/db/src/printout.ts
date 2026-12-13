@@ -7,6 +7,7 @@ import { and, asc, eq, gt } from "drizzle-orm";
 import { checkPartialVin, checkVin, matchIssues, sameModel, yearFromVin, type CatalogIssue, type SheetIssue } from "@bd/core";
 import { fetchRecalls, fetchVpic, parseRecalls, parseVpic, type RecallRow, type VinDecode } from "@bd/feeds";
 import type { DB } from "./client";
+import { upsertRecalls } from "./feeds";
 import * as s from "./schema";
 
 export interface SheetInput {
@@ -94,14 +95,7 @@ async function recallsFor(db: DB, make: string, model: string, year: number, dep
   try {
     const rows = parseRecalls(await fetchRecalls(make, model, year, { fetch: deps.fetch }));
     const at = now.toISOString();
-    db.transaction((tx) => {
-      tx.delete(s.recalls).where(where).run();
-      for (const r of rows) tx.insert(s.recalls).values({
-        campaignNumber: r.campaignNumber, make, model, modelYear: year, component: r.component, summary: r.summary,
-        consequence: r.consequence, remedy: r.remedy, parkIt: r.parkIt, parkOutside: r.parkOutside,
-        reportReceivedDate: r.reportReceivedDate, sourceUrl: "https://api.nhtsa.gov/recalls/recallsByVehicle", retrievedAt: at, verified: true,
-      }).run();
-    });
+    upsertRecalls(db, { make, model, year }, rows, at);
     return { rows, from: "live", retrievedAt: at };
   } catch {
     return { rows: [], from: "none", retrievedAt: null };

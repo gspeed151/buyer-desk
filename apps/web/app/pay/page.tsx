@@ -2,6 +2,8 @@ import { formatCents, formatPct } from "@bd/core";
 import { getSettings } from "@/lib/db";
 import { Card, PageHeader, NotStarted, TableWrap } from "@/components/ui";
 
+export const metadata = { title: "Pay" };
+
 export default function PayPage() {
   const p = getSettings().value.pay;
   const rows: [string, string, string][] = [

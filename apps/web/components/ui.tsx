@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPacific } from "@bd/core";
 import type { ReactNode } from "react";
 
 export function PageHeader({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
@@ -60,6 +61,17 @@ export function NotStarted({ title, phase, children, href }: { title: string; ph
       {children && <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{children}</p>}
       {href && <Link href={href} className="mt-2 inline-block text-sm text-sky-700 underline dark:text-sky-400">See Connections</Link>}
     </div>
+  );
+}
+
+/** "Updated 2:15 PM" plus a stale or off badge, for any card fed by an outside source. */
+export function Updated({ at, stale, enabled = true, failures = 0 }: { at: string | null; stale?: boolean; enabled?: boolean; failures?: number }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1 text-xs text-zinc-500">
+      {!enabled ? <Badge tone="gray">Feed off</Badge> : at ? <>Updated {formatPacific(at)}</> : <Badge tone="gray">Waiting for the first pull</Badge>}
+      {enabled && stale && at && <Badge tone="amber">Stale</Badge>}
+      {enabled && failures >= 3 && <Badge tone="red">Failing</Badge>}
+    </span>
   );
 }
 

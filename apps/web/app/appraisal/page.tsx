@@ -6,6 +6,8 @@ import { Card, PageHeader, Badge, SeverityBadge, StatusBadge, Empty, NotStarted 
 import Link from "next/link";
 import { PrintButton } from "@/components/print-button";
 
+export const metadata = { title: "Appraisal" };
+
 const SECTIONS = ["Paperwork and identity", "History report", "Walk-around", "Cold start", "Fluids", "Scan tool", "Test drive", "Recalls", "Known issues", "Numbers"];
 const RESULT: Record<string, { tone: "green" | "amber" | "red" | "gray"; label: string }> = {
   pass: { tone: "green", label: "PASS" }, flag: { tone: "amber", label: "FLAG" }, walk_away: { tone: "red", label: "WALK-AWAY" }, todo: { tone: "gray", label: "To do" },

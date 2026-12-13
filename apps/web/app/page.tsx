@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { formatPct } from "@bd/core";
+import { cpiChange, nhtsaDateToIso } from "@bd/feeds";
 import { db, s, getSettings } from "@/lib/db";
+import { feedHealth, feedById } from "@/lib/feeds";
 import { today, mondayOf, addDays, fmtDate } from "@/lib/dates";
-import { Card, PageHeader, Stat, NotStarted, Badge, Empty } from "@/components/ui";
+import { Card, PageHeader, Stat, Badge, Empty, Updated } from "@/components/ui";
 import { bumpCounter } from "./actions";
+
+export const metadata = { title: "Today" };
 
 export default function TodayPage() {
   const st = getSettings().value;
@@ -25,6 +29,20 @@ export default function TodayPage() {
   const nextRelease = db().select().from(s.releaseCalendar).where(gte(s.releaseCalendar.releaseDate, d)).orderBy(s.releaseCalendar.releaseDate).get();
   const verifiedQuiz = db().select({ n: sql<number>`count(*)` }).from(s.quizQuestions).where(eq(s.quizQuestions.verified, true)).get()!.n;
 
+  // Feeds: what came in since yesterday (public data, fine in practice mode)
+  const health = feedHealth();
+  const failing = health.filter((h) => h.enabled && h.consecutiveFailures >= 3);
+  const newsFeed = feedById(health, "nissan-usa-news");
+  const recallFeed = feedById(health, "nhtsa-recalls");
+  const fredFeed = feedById(health, "fred-cpi");
+  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+  const news = db().select().from(s.newsItems).orderBy(desc(s.newsItems.publishedAt)).limit(40).all().filter((n) => (n.publishedAt ?? n.createdAt) >= weekAgo).slice(0, 5);
+  const recentRecalls = db().select().from(s.recalls).all()
+    .map((r) => ({ ...r, iso: nhtsaDateToIso(r.reportReceivedDate) }))
+    .filter((r) => r.iso && r.iso >= addDays(d, -60))
+    .sort((a, b) => b.iso!.localeCompare(a.iso!)).slice(0, 5);
+  const cpi = cpiChange(db().select().from(s.cpiPoints).where(eq(s.cpiPoints.isPractice, false)).all().map((p) => ({ seriesId: p.seriesId, period: p.period, value: p.value })));
+
   // One next step: first rule that is true (editable rule list arrives in Phase 1)
   const nextStep = releaseToday
     ? { text: "The Manheim index comes out today. Read the headline and type the reading into Market Pulse.", href: "/market" }
@@ -41,6 +59,11 @@ export default function TodayPage() {
   return (
     <>
       <PageHeader title="Today" lead={`${fmtDate(d)}. Start with the next step, then log as you go.`} />
+      {failing.length > 0 && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+          <strong>{failing.map((f) => f.label).join(", ")}</strong> {failing.length === 1 ? "has" : "have"} failed three or more times in a row. The pages still work from the last good pull. <Link href="/admin" className="underline">See Admin</Link> for the message.
+        </div>
+      )}
       <Card className="mb-6 border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950/40">
         <div className="text-xs font-semibold uppercase tracking-wide text-sky-800 dark:text-sky-300">Your next step (10 minutes or less)</div>
         <p className="mt-1 text-lg">{nextStep.text}</p>
@@ -75,11 +98,30 @@ export default function TodayPage() {
         </Card>
       </div>
 
-      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-500">New since yesterday</h2>
+      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-500">New this week</h2>
       <div className="grid gap-4 md:grid-cols-3">
-        <NotStarted title="Nissan news" phase="Phase 1" href="/settings/connections">Nissan newsroom headlines show here once the feed is connected.</NotStarted>
-        <NotStarted title="New Nissan recalls" phase="Phase 1" href="/settings/connections">NHTSA recall alerts for the models you watch.</NotStarted>
-        <NotStarted title="Market releases" phase="Phase 1" href="/settings/connections">Used car price index and market headlines.</NotStarted>
+        <Card title="Nissan news" right={<Updated at={newsFeed.lastSuccessAt} stale={newsFeed.stale} enabled={newsFeed.enabled} failures={newsFeed.consecutiveFailures} />}>
+          {news.length ? (
+            <ul className="space-y-2 text-sm">{news.map((n) => (
+              <li key={n.id}><a href={n.url} target="_blank" rel="noreferrer" className="text-sky-700 underline dark:text-sky-400">{n.title}</a><div className="text-xs text-zinc-500">{fmtDate(n.publishedAt)}{(n.tags ?? []).filter((x) => x.startsWith("model:")).map((x) => <Badge key={x} tone="blue">{x.slice(6)}</Badge>)}</div></li>
+            ))}</ul>
+          ) : <Empty>{newsFeed.lastSuccessAt ? "Nothing new from the Nissan USA newsroom in the last 7 days." : "Headlines show here after the first pull (about 20 seconds after start, if Wi-Fi is on)."}</Empty>}
+          <Link href="/nissan?tab=feeds" className="mt-2 inline-block text-xs text-sky-700 underline dark:text-sky-400">All news</Link>
+        </Card>
+        <Card title="New Nissan recalls" right={<Updated at={recallFeed.lastSuccessAt} stale={recallFeed.stale} enabled={recallFeed.enabled} failures={recallFeed.consecutiveFailures} />}>
+          {recentRecalls.length ? (
+            <ul className="space-y-2 text-sm">{recentRecalls.map((r) => (
+              <li key={r.id}><span className="font-medium">{r.modelYear} {r.model}</span>: {r.component ?? "component not listed"}<div className="text-xs text-zinc-500">{fmtDate(r.iso)} · {r.campaignNumber}{r.parkIt && <Badge tone="red">Park it</Badge>}</div></li>
+            ))}</ul>
+          ) : <Empty>{recallFeed.lastSuccessAt ? "No recall campaigns filed in the last 60 days for the catalog models." : "Recalls for every catalog model from the last 15 years show here after the first daily pull (about 10 minutes)."}</Empty>}
+          <Link href="/nissan?tab=feeds" className="mt-2 inline-block text-xs text-sky-700 underline dark:text-sky-400">All recalls</Link>
+        </Card>
+        <Card title="Used car price index" right={<Updated at={fredFeed.lastSuccessAt} stale={fredFeed.stale} enabled={fredFeed.enabled} failures={fredFeed.consecutiveFailures} />}>
+          {cpi ? (
+            <Stat label={`Used cars and trucks CPI, ${cpi.latest.period}`} value={cpi.latest.value.toFixed(1)} sub={`${cpi.mom == null ? "" : `${formatPct(cpi.mom, 1)} vs last month. `}${cpi.yoy == null ? "" : `${formatPct(cpi.yoy, 1)} vs a year ago.`} Source: FRED ${cpi.latest.seriesId}.`} />
+          ) : <Empty>The St. Louis Fed index shows here after the first pull.</Empty>}
+          <Link href="/market" className="mt-2 inline-block text-xs text-sky-700 underline dark:text-sky-400">Market Pulse</Link>
+        </Card>
       </div>
 
       <Card title="Recent wins" className="mt-6">

@@ -2,6 +2,8 @@ import { asc } from "drizzle-orm";
 import { db, s } from "@/lib/db";
 import { Card, PageHeader, Badge, NotStarted } from "@/components/ui";
 
+export const metadata = { title: "Learn" };
+
 export default function LearnPage() {
   const links = db().select().from(s.libraryLinks).orderBy(asc(s.libraryLinks.topic)).all();
   const qs = db().select().from(s.quizQuestions).all();

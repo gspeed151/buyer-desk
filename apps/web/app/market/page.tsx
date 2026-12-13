@@ -1,15 +1,24 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { formatCents, formatPct } from "@bd/core";
+import { cpiChange, fredPageUrl } from "@bd/feeds";
 import { db, s, getSettings } from "@/lib/db";
+import { feedHealth, feedById } from "@/lib/feeds";
 import { today, addDays, fmtDate } from "@/lib/dates";
-import { Card, PageHeader, NotStarted, Badge, TableWrap, Empty } from "@/components/ui";
+import { Card, PageHeader, NotStarted, Badge, TableWrap, Empty, Updated } from "@/components/ui";
+
+export const metadata = { title: "Market Pulse" };
 
 export default function MarketPage() {
   const practice = !getSettings().value.general.storeAiApproved;
   const d = today();
   const readings = db().select().from(s.indexReadings).where(eq(s.indexReadings.isPractice, practice)).orderBy(desc(s.indexReadings.period)).limit(6).all();
   const comps = db().select().from(s.comps).where(eq(s.comps.isPractice, practice)).orderBy(desc(s.comps.dateSeen)).all();
-  const cpi = db().select().from(s.cpiPoints).where(eq(s.cpiPoints.isPractice, practice)).orderBy(asc(s.cpiPoints.period)).all();
+  // The FRED series is public data, so real points win over practice points whenever the feed has pulled them.
+  const fredFeed = feedById(feedHealth(), "fred-cpi");
+  const realCpi = db().select().from(s.cpiPoints).where(eq(s.cpiPoints.isPractice, false)).orderBy(asc(s.cpiPoints.period)).all();
+  const cpi = (realCpi.length ? realCpi : db().select().from(s.cpiPoints).where(eq(s.cpiPoints.isPractice, true)).orderBy(asc(s.cpiPoints.period)).all()).slice(-36);
+  const cpiIsReal = realCpi.length > 0;
+  const change = cpiIsReal ? cpiChange(realCpi.map((p) => ({ seriesId: p.seriesId, period: p.period, value: p.value }))) : null;
   const cal = db().select().from(s.releaseCalendar).orderBy(asc(s.releaseCalendar.releaseDate)).all();
   const upcoming = cal.filter((c) => c.releaseDate >= d).slice(0, 4);
   const stale = addDays(d, -30);
@@ -36,13 +45,16 @@ export default function MarketPage() {
           {!upcoming.length && <Empty>No more 2026 dates. Add 2027 when Cox publishes it.</Empty>}
           <p className="mt-2 text-xs text-zinc-500">Source: Cox Automotive 2026 release dates (BUILD_SHEET 6.3). Releases at 6 a.m. Pacific.</p>
         </Card>
-        <Card title="Used cars and trucks price index, 36 months" right={<Badge tone="amber">Practice values</Badge>} className="lg:col-span-2">
+        <Card title="Used cars and trucks price index, 36 months" right={cpiIsReal ? <Updated at={fredFeed.lastSuccessAt} stale={fredFeed.stale} enabled={fredFeed.enabled} failures={fredFeed.consecutiveFailures} /> : <Badge tone="amber">Practice values</Badge>} className="lg:col-span-2">
+          {change && (
+            <p className="mb-2 text-sm"><strong>{change.latest.value.toFixed(1)}</strong> in {change.latest.period}{change.mom != null && <>, {formatPct(change.mom, 1)} vs last month</>}{change.yoy != null && <>, {formatPct(change.yoy, 1)} vs a year ago</>}. Index, 1982 to 1984 = 100.</p>
+          )}
           {cpi.length > 1 ? (
-            <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full" role="img" aria-label="Practice used car price index trend">
+            <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full" role="img" aria-label={`${cpiIsReal ? "" : "Practice "}used car price index trend, ${cpi[0].period} to ${cpi[cpi.length - 1].period}`}>
               <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" className="text-sky-600" />
             </svg>
           ) : <Empty>No data yet.</Empty>}
-          <p className="mt-1 text-xs text-zinc-500">Real series: FRED CUSR0000SETA02, connected in Phase 1.</p>
+          <p className="mt-1 text-xs text-zinc-500">{cpiIsReal ? <>Source: <a href={fredPageUrl(realCpi[0].seriesId)} target="_blank" rel="noreferrer" className="underline">FRED {realCpi[0].seriesId}</a> (U.S. Bureau of Labor Statistics via the St. Louis Fed), seasonally adjusted. Pulled daily; new months land around the middle of the month.</> : "Real series: FRED CUSR0000SETA02, pulled after the first feed run."}</p>
         </Card>
       </div>
       <Card title="Local comps (typed in by hand)" className="mt-4" right={<Badge tone="amber">Practice values</Badge>}>

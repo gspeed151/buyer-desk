@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, s, getSettings } from "@/lib/db";
 import { today } from "@/lib/dates";
 import { settingsSchema, SETTINGS_VERSION, type Settings } from "@bd/core";
+import { isFeedId, runFeed } from "@bd/db";
 
 const COUNTERS = { buys: s.dailyCounts.buys, leadsAnswered: s.dailyCounts.leadsAnswered, flipped: s.dailyCounts.flipped } as const;
 
@@ -48,4 +49,13 @@ export async function resetSettingsGroup(formData: FormData) {
     tx.insert(s.settingsAudit).values({ path: group, oldValue: current[group], newValue: defaults[group] }).run();
   });
   revalidatePath("/", "layout");
+}
+
+/** Admin "Run now": starts the feed in the background and returns at once; Admin shows it as running. */
+export async function runFeedNow(formData: FormData) {
+  const id = String(formData.get("feedId"));
+  if (!isFeedId(id)) return;
+  void runFeed(db(), id, {}, { force: true }).then(() => { revalidatePath("/admin"); revalidatePath("/"); }).catch(() => undefined);
+  await new Promise((r) => setTimeout(r, 300));
+  revalidatePath("/admin");
 }

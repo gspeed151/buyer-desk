@@ -2,6 +2,8 @@ import { asc } from "drizzle-orm";
 import { db, s } from "@/lib/db";
 import { Card, PageHeader, Badge } from "@/components/ui";
 
+export const metadata = { title: "Desk Prep" };
+
 export default function DeskPage() {
   const qs = db().select().from(s.victorQuestions).orderBy(asc(s.victorQuestions.sortOrder)).all();
   const profile = db().select().from(s.storeProfile).all();

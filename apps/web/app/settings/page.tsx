@@ -4,6 +4,8 @@ import { db, s, getSettings } from "@/lib/db";
 import { PageHeader, Card, TableWrap, Empty } from "@/components/ui";
 import { SettingsGroupForm } from "@/components/settings-form";
 
+export const metadata = { title: "Settings" };
+
 export default function SettingsPage() {
   const st = getSettings().value;
   const audit = db().select().from(s.settingsAudit).orderBy(desc(s.settingsAudit.createdAt)).limit(15).all();

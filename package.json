@@ -20,7 +20,8 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "vitest run tests/emdash.test.ts tests/pii.test.ts",
     "import:appraisal": "tsx scripts/import-appraisal-db.ts",
-    "probe": "tsx scripts/probes/run-probes.ts"
+    "probe": "tsx scripts/probes/run-probes.ts",
+    "feeds:run": "tsx scripts/run-feeds.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

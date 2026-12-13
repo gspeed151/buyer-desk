@@ -4,7 +4,7 @@ import { Nav } from "@/components/nav";
 import { getSettings } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Buyer Desk", description: "Brian's used-car buyer dashboard (local only)" };
+export const metadata: Metadata = { title: { default: "Buyer Desk", template: "%s | Buyer Desk" }, description: "Brian's used-car buyer dashboard (local only)" };
 
 const themeScript = `try{const t=localStorage.getItem('bd-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
