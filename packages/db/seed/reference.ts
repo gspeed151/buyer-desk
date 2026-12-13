@@ -4,19 +4,6 @@ import { defaultSettings, SETTINGS_VERSION } from "@bd/core";
 import type { DB } from "../src/client";
 import * as s from "../src/schema";
 
-const VICTOR = [
-  "Walk me through a Saturday seller visit from appraisal to payment.",
-  "What is my buying authority, and who is my backup approver?",
-  "How do title and payoff work, and when can the office release funds?",
-  "Is the $1,750 draw recoverable if I come up short?",
-  "Who cuts the buy check and how fast?",
-  "Do split deals pay me, and is a split mini $150?",
-  "Does a purchase followed by a replacement or trade earn both credits?",
-  "Can I see the last 60 to 90 days of lead allocation and purchases?",
-  "When will the store approve AI use, and what details are allowed?",
-  "Where is my own signed pay addendum?",
-];
-
 const WALKAWAY = [
   ["Title brand present", "Pass, or price it as wholesale only after the desk approves."],
   ["VIN mismatch", "Stop. Do not make an offer until the title, dash and door jamb VINs match."],
@@ -83,7 +70,7 @@ export function loadReference(db: DB) {
   db.transaction((tx) => {
     tx.insert(s.settings).values({ settingsVersion: SETTINGS_VERSION, value: defaultSettings() as unknown as Record<string, unknown> }).run();
     tx.insert(s.connections).values(CONNECTIONS.map((c) => ({ ...c }))).run();
-    tx.insert(s.victorQuestions).values(VICTOR.map((question, i) => ({ question, sortOrder: i + 1 }))).run();
+    // Desk Prep questions were removed at Brian's request (2026-12-13). The victor_questions table stays empty.
     tx.insert(s.walkawayRules).values(WALKAWAY.map(([rule, betterMove], i) => ({ rule, betterMove, sortOrder: i + 1 }))).run();
     tx.insert(s.libraryLinks).values(LIBRARY.map(([title, url, type, topic]) => ({ title, url, type, topic }))).run();
     tx.insert(s.milestones).values(MILESTONES.map(([title, target], i) => ({ title, target, sortOrder: i + 1 }))).run();

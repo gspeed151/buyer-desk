@@ -9,6 +9,7 @@ export const NAV: { href: string; label: string }[] = [
   { href: "/buys", label: "My Buys" },
   { href: "/pay", label: "Pay" },
   { href: "/appraisal", label: "Appraisal" },
+  { href: "/appraisal/printout", label: "VIN decoder" },
   { href: "/scripts", label: "Scripts" },
   { href: "/desk", label: "Desk Prep" },
   { href: "/learn", label: "Learn" },
