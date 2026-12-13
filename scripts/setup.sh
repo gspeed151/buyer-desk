@@ -27,6 +27,8 @@ fi
 export PATH="$NODE_DIR/bin:$PATH"
 export COREPACK_HOME="$RUNTIME/corepack"
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# package.json scripts call bare `pnpm`, so put a pnpm shim next to the portable node (inside runtime/, nothing system-wide).
+corepack enable --install-directory "$NODE_DIR/bin" pnpm
 PNPM="corepack pnpm"
 cd "$ROOT"
 
