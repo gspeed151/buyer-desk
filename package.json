@@ -1,0 +1,38 @@
+{
+  "name": "buyer-desk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @bd/web dev",
+    "build": "pnpm --filter @bd/web build",
+    "start": "pnpm --filter @bd/web start",
+    "db:migrate": "pnpm --filter @bd/db migrate",
+    "db:reset": "pnpm --filter @bd/db reset",
+    "seed:fake": "pnpm --filter @bd/db seed:fake",
+    "seed:catalog": "tsx scripts/import-appraisal-db.ts",
+    "backup": "pnpm --filter @bd/db backup",
+    "test": "vitest run",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "vitest run tests/emdash.test.ts tests/pii.test.ts",
+    "import:appraisal": "tsx scripts/import-appraisal-db.ts",
+    "probe": "tsx scripts/probes/run-probes.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0",
+    "@types/node": "^24.0.0",
+    "papaparse": "^5.5.0",
+    "drizzle-orm": "^0.45.0",
+    "zod": "^4.0.0",
+    "tsx": "^4.20.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}

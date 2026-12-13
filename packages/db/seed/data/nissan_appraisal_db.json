@@ -1,0 +1,2030 @@
+{
+  "schema_version": "1.0",
+  "make": "Nissan",
+  "built": "2026-12-06",
+  "notes": "Seed database for pre-appraisal printouts. Not KBB data. Costs are rough and UNVERIFIED unless a source says otherwise. Recalls must still be checked by VIN.",
+  "sources": {
+    "S1": {
+      "title": "Star Tribune, 'Some Nissan warranties extended due to defect' (2015-07-09)",
+      "url": "https://www.startribune.com/some-nissan-warranties-extended-due-to-defect/312889491",
+      "retrieved": "2026-12-06"
+    },
+    "S2": {
+      "title": "The Autopian, strawberry milkshake of death explainer",
+      "url": "https://www.theautopian.com/how-the-strawberry-milkshake-of-death-could-ruin-your-car-without-you-noticing/",
+      "retrieved": "2026-12-06"
+    },
+    "S3": {
+      "title": "Vehicle Service Pros, 'Quieting a whiny Nissan' TSB writeup (2011-08-30)",
+      "url": "https://www.vehicleservicepros.com/tsbs/article/53093033/quieting-a-whiny-nissan-2011-08-30",
+      "retrieved": "2026-12-06"
+    },
+    "S4": {
+      "title": "CarWhere, Nissan CVT reliability, settlements and warranty extensions (retrieved 2026-12-05)",
+      "url": "https://www.carwhere.com/transmissions/nissan-cvt",
+      "retrieved": "2026-12-06"
+    },
+    "S5": {
+      "title": "NBC News, Nissan VC-Turbo engine bearing recall (2025)",
+      "url": "https://www.nbcnews.com/business/autos/nissan-recalls-480000-vehicles-us-canada-engine-failure-risk-rcna216896",
+      "retrieved": "2026-12-06"
+    },
+    "S6": {
+      "title": "NHTSA recall documents, campaign 25V437",
+      "url": "https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V437-8519.pdf",
+      "retrieved": "2026-12-06"
+    },
+    "S7": {
+      "title": "MotorBiscuit, 4 common first-gen Nissan Titan problems",
+      "url": "https://motorbiscuit.com/4-common-first-gen-nissan-titan-problems",
+      "retrieved": "2026-12-06"
+    },
+    "S8": {
+      "title": "NHTSA recallsByVehicle API, 2005 Nissan Frontier (6 campaigns)",
+      "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=nissan&model=frontier&modelYear=2005",
+      "retrieved": "2026-12-06"
+    },
+    "S9": {
+      "title": "NHTSA ODI investigation PE19010, Rogue automatic emergency braking",
+      "url": "https://static.nhtsa.gov/odi/inv/2019/INOA-PE19010-2831.PDF",
+      "retrieved": "2026-12-06"
+    },
+    "S10": {
+      "title": "NHTSA recall 20V315, Altima secondary hood latch (Justia mirror)",
+      "url": "https://auto-recalls.justia.com/nissan/altima/2018/20v315000",
+      "retrieved": "2026-12-06"
+    },
+    "S11": {
+      "title": "CarComplaints, 2002 Altima recall 03V084000 debris and catalyst substrate",
+      "url": "https://carcomplaints.com/Nissan/Altima/2002/recalls/nissan-debris-and-catalyst-substrate-fire-03v084000.shtml",
+      "retrieved": "2026-12-06"
+    },
+    "S12": {
+      "title": "Maxima.org copy of Nissan NTB07-042 timing chain area whine",
+      "url": "https://maxima.org/forums/attachments/6th-generation-maxima-2004-2008/564d1211756445-does-my-engine-sound-right-buzzing-whining-noise-timing-chain-area-ntb07-042.pdf",
+      "retrieved": "2026-12-06"
+    },
+    "S13": {
+      "title": "iSeeCars, used 2005 Nissan Frontier listings (national asking prices)",
+      "url": "https://www.iseecars.com/used_cars-t5698-2005-nissan-frontier-for-sale",
+      "retrieved": "2026-12-06"
+    },
+    "S14": {
+      "title": "NHTSA vPIC DecodeVinValues (tested with partial 2005 Frontier VIN)",
+      "url": "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1N6AD07U*5C?format=json&modelyear=2005",
+      "retrieved": "2026-12-06"
+    },
+    "S15": {
+      "title": "Consumer Reports, Altima hood latch recall expanded",
+      "url": "https://www.consumerreports.org/car-recalls-defects/nissan-altima-recall-expanded-hoods-that-could-open-unexpectedly",
+      "retrieved": "2026-12-06"
+    }
+  },
+  "generations": [
+    {
+      "make": "Nissan",
+      "model": "Frontier",
+      "body": "truck",
+      "generation": "D22",
+      "year_from": 2000,
+      "year_to": 2004,
+      "engines": [
+        {
+          "code": "KA24DE",
+          "desc": "2.4L I4"
+        },
+        {
+          "code": "VG33E",
+          "desc": "3.3L V6"
+        },
+        {
+          "code": "VG33ER",
+          "desc": "3.3L V6 supercharged"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "4AT"
+      ],
+      "trims": [
+        "XE",
+        "SE",
+        "SC"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Frontier",
+      "body": "truck",
+      "generation": "D40",
+      "year_from": 2005,
+      "year_to": 2021,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "VQ40DE",
+          "desc": "4.0L V6, 2005-2019"
+        },
+        {
+          "code": "VQ38DD",
+          "desc": "3.8L V6, 2020-2021"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "6MT",
+        "5AT (RE5R05A)",
+        "9AT (2020-2021)"
+      ],
+      "trims": [
+        "S",
+        "XE",
+        "SE",
+        "LE",
+        "Nismo",
+        "SV",
+        "SL",
+        "PRO-4X",
+        "Desert Runner"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Frontier",
+      "body": "truck",
+      "generation": "D41",
+      "year_from": 2022,
+      "year_to": 2026,
+      "engines": [
+        {
+          "code": "VQ38DD",
+          "desc": "3.8L V6"
+        }
+      ],
+      "transmissions": [
+        "9AT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "PRO-X",
+        "PRO-4X",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Titan",
+      "body": "truck",
+      "generation": "A60",
+      "year_from": 2004,
+      "year_to": 2015,
+      "engines": [
+        {
+          "code": "VK56DE",
+          "desc": "5.6L V8"
+        }
+      ],
+      "transmissions": [
+        "5AT"
+      ],
+      "trims": [
+        "XE",
+        "SE",
+        "LE",
+        "S",
+        "SV",
+        "PRO-4X",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Titan",
+      "body": "truck",
+      "generation": "A61",
+      "year_from": 2016,
+      "year_to": 2024,
+      "engines": [
+        {
+          "code": "VK56VD",
+          "desc": "5.6L V8"
+        },
+        {
+          "code": "Cummins ISV",
+          "desc": "5.0L V8 diesel, Titan XD 2016-2019"
+        }
+      ],
+      "transmissions": [
+        "7AT (2016-2019)",
+        "9AT (2020-2024)",
+        "6AT diesel"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "PRO-4X",
+        "SL",
+        "Platinum Reserve"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Xterra",
+      "body": "suv",
+      "generation": "WD22",
+      "year_from": 2000,
+      "year_to": 2004,
+      "engines": [
+        {
+          "code": "KA24DE",
+          "desc": "2.4L I4"
+        },
+        {
+          "code": "VG33E",
+          "desc": "3.3L V6"
+        },
+        {
+          "code": "VG33ER",
+          "desc": "3.3L V6 supercharged"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "4AT"
+      ],
+      "trims": [
+        "XE",
+        "SE"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Xterra",
+      "body": "suv",
+      "generation": "N50",
+      "year_from": 2005,
+      "year_to": 2015,
+      "engines": [
+        {
+          "code": "VQ40DE",
+          "desc": "4.0L V6"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "5AT"
+      ],
+      "trims": [
+        "S",
+        "X",
+        "SE",
+        "Off-Road",
+        "PRO-4X"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Pathfinder",
+      "body": "suv",
+      "generation": "R50",
+      "year_from": 2000,
+      "year_to": 2004,
+      "engines": [
+        {
+          "code": "VG33E",
+          "desc": "3.3L V6, 2000"
+        },
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6, 2001-2004"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "4AT"
+      ],
+      "trims": [
+        "XE",
+        "SE",
+        "LE"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Pathfinder",
+      "body": "suv",
+      "generation": "R51",
+      "year_from": 2005,
+      "year_to": 2012,
+      "engines": [
+        {
+          "code": "VQ40DE",
+          "desc": "4.0L V6"
+        },
+        {
+          "code": "VK56DE",
+          "desc": "5.6L V8, 2008-2010"
+        }
+      ],
+      "transmissions": [
+        "5AT"
+      ],
+      "trims": [
+        "S",
+        "SE",
+        "LE",
+        "Off-Road",
+        "SV",
+        "Silver"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Pathfinder",
+      "body": "suv",
+      "generation": "R52",
+      "year_from": 2013,
+      "year_to": 2020,
+      "engines": [
+        {
+          "code": "VQ35DE/DD",
+          "desc": "3.5L V6"
+        },
+        {
+          "code": "QR25DER",
+          "desc": "2.5L supercharged hybrid, 2014"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Pathfinder",
+      "body": "suv",
+      "generation": "R53",
+      "year_from": 2022,
+      "year_to": 2026,
+      "engines": [
+        {
+          "code": "VQ35DD",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "9AT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "Platinum",
+        "Rock Creek"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Armada",
+      "body": "suv",
+      "generation": "TA60",
+      "year_from": 2004,
+      "year_to": 2015,
+      "engines": [
+        {
+          "code": "VK56DE",
+          "desc": "5.6L V8"
+        }
+      ],
+      "transmissions": [
+        "5AT"
+      ],
+      "trims": [
+        "SE",
+        "LE",
+        "SV",
+        "SL",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Armada",
+      "body": "suv",
+      "generation": "Y62",
+      "year_from": 2017,
+      "year_to": 2024,
+      "engines": [
+        {
+          "code": "VK56VD",
+          "desc": "5.6L V8"
+        }
+      ],
+      "transmissions": [
+        "7AT"
+      ],
+      "trims": [
+        "SV",
+        "SL",
+        "Platinum",
+        "Midnight"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Altima",
+      "body": "car",
+      "generation": "L31",
+      "year_from": 2002,
+      "year_to": 2006,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "6MT",
+        "4AT",
+        "5AT"
+      ],
+      "trims": [
+        "2.5",
+        "2.5 S",
+        "3.5 SE",
+        "3.5 SL",
+        "SE-R"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Altima",
+      "body": "car",
+      "generation": "L32",
+      "year_from": 2007,
+      "year_to": 2012,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        },
+        {
+          "code": "QR25DE hybrid",
+          "desc": "2.5L hybrid 2007-2011"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "CVT (JF011E)"
+      ],
+      "trims": [
+        "2.5",
+        "2.5 S",
+        "3.5 SE",
+        "3.5 SR",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Altima",
+      "body": "car",
+      "generation": "L33",
+      "year_from": 2013,
+      "year_to": 2018,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "2.5",
+        "S",
+        "SV",
+        "SR",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Altima",
+      "body": "car",
+      "generation": "L34",
+      "year_from": 2019,
+      "year_to": 2025,
+      "engines": [
+        {
+          "code": "PR25DD",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "KR20DDET",
+          "desc": "2.0L VC-Turbo I4, 2019-2022"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SR",
+        "SL",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Sentra",
+      "body": "car",
+      "generation": "B15",
+      "year_from": 2000,
+      "year_to": 2006,
+      "engines": [
+        {
+          "code": "QG18DE",
+          "desc": "1.8L I4"
+        },
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4 (SE-R, 2.5 S)"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "6MT",
+        "4AT"
+      ],
+      "trims": [
+        "XE",
+        "GXE",
+        "1.8 S",
+        "SE-R",
+        "SE-R Spec V"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Sentra",
+      "body": "car",
+      "generation": "B16",
+      "year_from": 2007,
+      "year_to": 2012,
+      "engines": [
+        {
+          "code": "MR20DE",
+          "desc": "2.0L I4"
+        },
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4 SE-R"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "CVT (JF011E)"
+      ],
+      "trims": [
+        "2.0",
+        "S",
+        "SL",
+        "SR",
+        "SE-R"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Sentra",
+      "body": "car",
+      "generation": "B17",
+      "year_from": 2013,
+      "year_to": 2019,
+      "engines": [
+        {
+          "code": "MRA8DE",
+          "desc": "1.8L I4"
+        },
+        {
+          "code": "MR16DDT",
+          "desc": "1.6L turbo SR Turbo/Nismo"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "FE+",
+        "SV",
+        "SR",
+        "SL",
+        "Nismo"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Sentra",
+      "body": "car",
+      "generation": "B18",
+      "year_from": 2020,
+      "year_to": 2025,
+      "engines": [
+        {
+          "code": "MR20DD",
+          "desc": "2.0L I4"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SR"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Rogue",
+      "body": "suv",
+      "generation": "S35",
+      "year_from": 2008,
+      "year_to": 2013,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SL",
+        "SV",
+        "Krom"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Rogue",
+      "body": "suv",
+      "generation": "T32",
+      "year_from": 2014,
+      "year_to": 2020,
+      "engines": [
+        {
+          "code": "QR25DE",
+          "desc": "2.5L I4"
+        },
+        {
+          "code": "QR25DER",
+          "desc": "2.0L hybrid 2017-2019"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Rogue",
+      "body": "suv",
+      "generation": "T33",
+      "year_from": 2021,
+      "year_to": 2026,
+      "engines": [
+        {
+          "code": "PR25DD",
+          "desc": "2.5L I4, 2021"
+        },
+        {
+          "code": "KR15DDT",
+          "desc": "1.5L VC-Turbo I3, 2022+"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "Platinum",
+        "Rock Creek"
+      ],
+      "status": "partial"
+    },
+    {
+      "make": "Nissan",
+      "model": "Rogue Sport",
+      "body": "suv",
+      "generation": "J11",
+      "year_from": 2017,
+      "year_to": 2022,
+      "engines": [
+        {
+          "code": "MR20DD",
+          "desc": "2.0L I4"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Murano",
+      "body": "suv",
+      "generation": "Z50",
+      "year_from": 2003,
+      "year_to": 2007,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SL",
+        "SE"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Murano",
+      "body": "suv",
+      "generation": "Z51",
+      "year_from": 2009,
+      "year_to": 2014,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "LE",
+        "CrossCabriolet"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Murano",
+      "body": "suv",
+      "generation": "Z52",
+      "year_from": 2015,
+      "year_to": 2024,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        },
+        {
+          "code": "QR25DER",
+          "desc": "2.5L hybrid 2016-2017"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Maxima",
+      "body": "car",
+      "generation": "A33",
+      "year_from": 2000,
+      "year_to": 2003,
+      "engines": [
+        {
+          "code": "VQ30DE/VQ35DE",
+          "desc": "3.0L or 3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "6MT",
+        "4AT"
+      ],
+      "trims": [
+        "GXE",
+        "SE",
+        "GLE"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Maxima",
+      "body": "car",
+      "generation": "A34",
+      "year_from": 2004,
+      "year_to": 2008,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "5AT",
+        "CVT (2007-2008)"
+      ],
+      "trims": [
+        "SE",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Maxima",
+      "body": "car",
+      "generation": "A35",
+      "year_from": 2009,
+      "year_to": 2015,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Maxima",
+      "body": "car",
+      "generation": "A36",
+      "year_from": 2016,
+      "year_to": 2023,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "SR",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Versa",
+      "body": "car",
+      "generation": "C11",
+      "year_from": 2007,
+      "year_to": 2012,
+      "engines": [
+        {
+          "code": "MR18DE",
+          "desc": "1.8L I4"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "4AT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Versa",
+      "body": "car",
+      "generation": "N17",
+      "year_from": 2012,
+      "year_to": 2019,
+      "engines": [
+        {
+          "code": "HR16DE",
+          "desc": "1.6L I4"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "4AT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "S Plus",
+        "SV",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Versa Note",
+      "body": "car",
+      "generation": "E12",
+      "year_from": 2014,
+      "year_to": 2019,
+      "engines": [
+        {
+          "code": "HR16DE",
+          "desc": "1.6L I4"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "S Plus",
+        "SV",
+        "SR",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Versa",
+      "body": "car",
+      "generation": "N18",
+      "year_from": 2020,
+      "year_to": 2025,
+      "engines": [
+        {
+          "code": "HR16DE",
+          "desc": "1.6L I4"
+        }
+      ],
+      "transmissions": [
+        "5MT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SR"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Quest",
+      "body": "van",
+      "generation": "V42",
+      "year_from": 2004,
+      "year_to": 2009,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "4AT",
+        "5AT"
+      ],
+      "trims": [
+        "S",
+        "SL",
+        "SE"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Quest",
+      "body": "van",
+      "generation": "RE52",
+      "year_from": 2011,
+      "year_to": 2017,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "LE",
+        "Platinum"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Juke",
+      "body": "suv",
+      "generation": "F15",
+      "year_from": 2011,
+      "year_to": 2017,
+      "engines": [
+        {
+          "code": "MR16DDT",
+          "desc": "1.6L turbo I4"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "Nismo",
+        "Nismo RS"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Kicks",
+      "body": "suv",
+      "generation": "P15",
+      "year_from": 2018,
+      "year_to": 2024,
+      "engines": [
+        {
+          "code": "HR16DE",
+          "desc": "1.6L I4"
+        }
+      ],
+      "transmissions": [
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SR"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Leaf",
+      "body": "car",
+      "generation": "ZE0",
+      "year_from": 2011,
+      "year_to": 2017,
+      "engines": [
+        {
+          "code": "EM61/EM57",
+          "desc": "electric, 24 or 30 kWh"
+        }
+      ],
+      "transmissions": [
+        "single speed"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "Leaf",
+      "body": "car",
+      "generation": "ZE1",
+      "year_from": 2018,
+      "year_to": 2025,
+      "engines": [
+        {
+          "code": "EM57",
+          "desc": "electric, 40 kWh"
+        },
+        {
+          "code": "EM57 Plus",
+          "desc": "electric, 62 kWh"
+        }
+      ],
+      "transmissions": [
+        "single speed"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL",
+        "S Plus",
+        "SV Plus"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "350Z",
+      "body": "car",
+      "generation": "Z33",
+      "year_from": 2003,
+      "year_to": 2009,
+      "engines": [
+        {
+          "code": "VQ35DE",
+          "desc": "3.5L V6, 2003-2006"
+        },
+        {
+          "code": "VQ35HR",
+          "desc": "3.5L V6, 2007-2009"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "5AT"
+      ],
+      "trims": [
+        "Base",
+        "Enthusiast",
+        "Touring",
+        "Track",
+        "Grand Touring",
+        "Nismo"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "370Z",
+      "body": "car",
+      "generation": "Z34",
+      "year_from": 2009,
+      "year_to": 2020,
+      "engines": [
+        {
+          "code": "VQ37VHR",
+          "desc": "3.7L V6"
+        }
+      ],
+      "transmissions": [
+        "6MT",
+        "7AT"
+      ],
+      "trims": [
+        "Base",
+        "Sport",
+        "Touring",
+        "Nismo"
+      ],
+      "status": "unverified"
+    },
+    {
+      "make": "Nissan",
+      "model": "NV / NV200",
+      "body": "van",
+      "generation": "F80 / M20",
+      "year_from": 2012,
+      "year_to": 2021,
+      "engines": [
+        {
+          "code": "VK56DE / VQ40DE / QR25DE / MR20DE",
+          "desc": "varies by model"
+        }
+      ],
+      "transmissions": [
+        "5AT",
+        "CVT"
+      ],
+      "trims": [
+        "S",
+        "SV",
+        "SL"
+      ],
+      "status": "unverified"
+    }
+  ],
+  "issues": [
+    {
+      "id": "NIS-001",
+      "models": [
+        "Frontier",
+        "Xterra",
+        "Pathfinder"
+      ],
+      "year_from": 2005,
+      "year_to": 2010,
+      "powertrain": "Automatic only (5AT)",
+      "component": "Radiator / transmission cooler",
+      "issue": "Radiator internal cooler cracks and mixes coolant with ATF (the 'strawberry milkshake').",
+      "symptoms": "Shudder, slip, flare between shifts, no upshift, pink or milky coolant, overheating.",
+      "check": "COLD engine only: open coolant reservoir and look for pink or tan milkshake. Pull ATF dipstick: pink and foamy or milky is bad. Ask for radiator replacement receipt or look for a non-OEM radiator or external cooler bypass. Test drive for shudder 1-2 and 2-3.",
+      "cost": "Radiator $400 to $900; transmission replace or rebuild $3,000 to $5,500 (UNVERIFIED shop ranges)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (expired) and class settlement",
+      "ref_id": "Radiator extension to 8yr/80k, copay to 10yr/100k",
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "status": "verified",
+      "notes": "Every unit is now past the 10 year limit. If the radiator was never replaced, price in a radiator now even if fluids look clean."
+    },
+    {
+      "id": "NIS-002",
+      "models": [
+        "Frontier",
+        "Xterra",
+        "Pathfinder"
+      ],
+      "year_from": 2005,
+      "year_to": 2010,
+      "powertrain": "VQ40DE 4.0L V6",
+      "component": "Secondary timing chain tensioner shoes",
+      "issue": "Plastic secondary chain tensioner shoes wear and the chains whine. Worst on early VQ40 builds.",
+      "symptoms": "High-pitch buzz or whine that rises with RPM, most often 1,500 to 3,000 RPM. Possible cam/crank correlation codes.",
+      "check": "Cold start and light rev with hood open: listen at the front of the engine. Scan for P0011, P0021, P0335, P0340, P0345 (UNVERIFIED code list). Ask if secondary chains were done.",
+      "cost": "$1,500 to $2,500 for secondary chains and shoes (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "TSB",
+      "ref_id": "Nissan TSB per Vehicle Service Pros writeup; TSB number not confirmed",
+      "sources": [
+        "S3"
+      ],
+      "status": "partial",
+      "notes": "Fix per TSB: replace both secondary chains and both tensioner shoes, then oil and filter."
+    },
+    {
+      "id": "NIS-003",
+      "models": [
+        "Frontier"
+      ],
+      "year_from": 2005,
+      "year_to": 2005,
+      "powertrain": "All",
+      "component": "IPDM relay (engine stall)",
+      "issue": "Relay in the power distribution module can build silicon oxide and stall the engine.",
+      "symptoms": "Stalls or no-start, intermittent.",
+      "check": "Run VIN on NHTSA recall lookup. Ask for recall completion record.",
+      "cost": "Free at Nissan dealer if open",
+      "severity": "AMBER",
+      "ref_type": "Recall",
+      "ref_id": "10V517000",
+      "sources": [
+        "S8"
+      ],
+      "status": "verified",
+      "notes": "Recall list may cover more years; the dashboard pulls each year live."
+    },
+    {
+      "id": "NIS-004",
+      "models": [
+        "Frontier"
+      ],
+      "year_from": 2005,
+      "year_to": 2005,
+      "powertrain": "All",
+      "component": "Front airbag crash zone sensor",
+      "issue": "Road salt and water can rust the front crash zone sensor and stop front airbags from deploying.",
+      "symptoms": "Airbag light, or none at all.",
+      "check": "Airbag light on at key-on then off. Run VIN on NHTSA lookup.",
+      "cost": "Free at Nissan dealer if open",
+      "severity": "AMBER",
+      "ref_type": "Recall",
+      "ref_id": "08V690000",
+      "sources": [
+        "S8"
+      ],
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "id": "NIS-005",
+      "models": [
+        "Frontier"
+      ],
+      "year_from": 2005,
+      "year_to": 2005,
+      "powertrain": "All",
+      "component": "Fuel filler cap tether",
+      "issue": "In a severe side impact the cap tether can stretch and loosen the cap.",
+      "symptoms": "None while driving.",
+      "check": "Run VIN on NHTSA lookup.",
+      "cost": "Free at Nissan dealer if open",
+      "severity": "INFO",
+      "ref_type": "Recall",
+      "ref_id": "06V092000",
+      "sources": [
+        "S8"
+      ],
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "id": "NIS-006",
+      "models": [
+        "Frontier"
+      ],
+      "year_from": 2005,
+      "year_to": 2005,
+      "powertrain": "All",
+      "component": "Front lower control arm (equipment recall)",
+      "issue": "Improper welds on lower link collars may separate. Listed as an equipment campaign, may apply to replacement parts only.",
+      "symptoms": "Clunk, wander, alignment that will not hold.",
+      "check": "Look at lower arm welds and bushings on a lift or with a light. Run VIN on NHTSA lookup.",
+      "cost": "Free if covered; lower arm parts and alignment otherwise (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "Recall (equipment)",
+      "ref_id": "10E019000",
+      "sources": [
+        "S8"
+      ],
+      "status": "partial",
+      "notes": "Confirm with service whether this applies to factory parts on the VIN."
+    },
+    {
+      "id": "NIS-007",
+      "models": [
+        "Titan",
+        "Armada"
+      ],
+      "year_from": 2004,
+      "year_to": 2015,
+      "powertrain": "VK56DE 5.6L V8, 5AT",
+      "component": "Rear axle seals and diff vent",
+      "issue": "Rear axle seals leak gear oil onto brakes; small axle vents let pressure build.",
+      "symptoms": "Oil wet inner rear wheels and backing plates, poor rear braking, burning smell.",
+      "check": "Look behind the rear wheels for gear oil and soaked brake shoes or pads. Ask about vent extension.",
+      "cost": "$300 to $800 per side for seals plus brake parts (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "Known pattern",
+      "ref_id": "",
+      "sources": [
+        "S7"
+      ],
+      "status": "partial",
+      "notes": ""
+    },
+    {
+      "id": "NIS-008",
+      "models": [
+        "Titan",
+        "Armada"
+      ],
+      "year_from": 2004,
+      "year_to": 2015,
+      "powertrain": "5AT",
+      "component": "Radiator / transmission cooler",
+      "issue": "Same cooler cross-contamination risk as NIS-001 is reported on first-gen Titan.",
+      "symptoms": "Hesitant shifting, overheating, low coolant.",
+      "check": "Same as NIS-001: cold coolant reservoir and ATF check.",
+      "cost": "Radiator $500 to $1,000; transmission $3,500 to $6,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Known pattern",
+      "ref_id": "",
+      "sources": [
+        "S7"
+      ],
+      "status": "partial",
+      "notes": "Not part of the 2005-2010 Frontier/Xterra/Pathfinder extension as far as checked."
+    },
+    {
+      "id": "NIS-009",
+      "models": [
+        "Titan",
+        "Armada"
+      ],
+      "year_from": 2004,
+      "year_to": 2010,
+      "powertrain": "All",
+      "component": "Rear suspension lower control link welds",
+      "issue": "Weak welds on the lower control link assembly; two 2010 recalls reported.",
+      "symptoms": "Clunk over bumps, rear wander.",
+      "check": "Run VIN on NHTSA lookup. Look at link welds.",
+      "cost": "Free if open",
+      "severity": "AMBER",
+      "ref_type": "Recall",
+      "ref_id": "2010 campaigns (IDs not yet pulled)",
+      "sources": [
+        "S7"
+      ],
+      "status": "partial",
+      "notes": "Dashboard will fill campaign IDs from the NHTSA API."
+    },
+    {
+      "id": "NIS-010",
+      "models": [
+        "Titan",
+        "Armada"
+      ],
+      "year_from": 2004,
+      "year_to": 2015,
+      "powertrain": "VK56DE",
+      "component": "Fuel pump / low fuel pressure",
+      "issue": "Weak fuel pump runs the engine lean; can kill catalytic converters (2 to 4 per truck).",
+      "symptoms": "Low power, lean codes, cat efficiency codes.",
+      "check": "Scan for P0171/P0174 and P0420/P0430 (UNVERIFIED code list). Fuel pressure at idle should be about 50 to 55 psi per source.",
+      "cost": "Pump $600 to $1,200; converters several hundred dollars each (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "Known pattern",
+      "ref_id": "",
+      "sources": [
+        "S7"
+      ],
+      "status": "partial",
+      "notes": ""
+    },
+    {
+      "id": "NIS-011a",
+      "models": [
+        "Altima"
+      ],
+      "year_from": 2013,
+      "year_to": 2016,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder, slip, whine, and early failure. Class settlement extended warranty to 84 months/84,000 miles.",
+      "symptoms": "Shudder at light throttle 20 to 45 mph, RPM flare, whine, limp mode.",
+      "check": "Long test drive with light and moderate throttle. Scan for CVT codes such as P17F0, P17F1, P0744, P0868 (UNVERIFIED list). Ask for CVT fluid service history.",
+      "cost": "Valve body or reprogram $500 to $1,500; replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Norman/Weckwerth/Gann, final approval 2020-03-10. Altima 2013-2016, Sentra 2013-2017, Versa 2012-2017, Versa Note 2014-2017, Juke 2013-2017",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "84 months from in-service date: effectively expired on all these units by 2026. Check by VIN anyway."
+    },
+    {
+      "id": "NIS-011b",
+      "models": [
+        "Sentra",
+        "Juke"
+      ],
+      "year_from": 2013,
+      "year_to": 2017,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder, slip, whine, and early failure. Class settlement extended warranty to 84 months/84,000 miles.",
+      "symptoms": "Shudder at light throttle 20 to 45 mph, RPM flare, whine, limp mode.",
+      "check": "Long test drive with light and moderate throttle. Scan for CVT codes such as P17F0, P17F1, P0744, P0868 (UNVERIFIED list). Ask for CVT fluid service history.",
+      "cost": "Valve body or reprogram $500 to $1,500; replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Norman/Weckwerth/Gann, final approval 2020-03-10. Altima 2013-2016, Sentra 2013-2017, Versa 2012-2017, Versa Note 2014-2017, Juke 2013-2017",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "84 months from in-service date: effectively expired on all these units by 2026. Check by VIN anyway."
+    },
+    {
+      "id": "NIS-011c",
+      "models": [
+        "Versa"
+      ],
+      "year_from": 2012,
+      "year_to": 2017,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder, slip, whine, and early failure. Class settlement extended warranty to 84 months/84,000 miles.",
+      "symptoms": "Shudder at light throttle 20 to 45 mph, RPM flare, whine, limp mode.",
+      "check": "Long test drive with light and moderate throttle. Scan for CVT codes such as P17F0, P17F1, P0744, P0868 (UNVERIFIED list). Ask for CVT fluid service history.",
+      "cost": "Valve body or reprogram $500 to $1,500; replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Norman/Weckwerth/Gann, final approval 2020-03-10. Altima 2013-2016, Sentra 2013-2017, Versa 2012-2017, Versa Note 2014-2017, Juke 2013-2017",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "84 months from in-service date: effectively expired on all these units by 2026. Check by VIN anyway."
+    },
+    {
+      "id": "NIS-011d",
+      "models": [
+        "Versa Note"
+      ],
+      "year_from": 2014,
+      "year_to": 2017,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder, slip, whine, and early failure. Class settlement extended warranty to 84 months/84,000 miles.",
+      "symptoms": "Shudder at light throttle 20 to 45 mph, RPM flare, whine, limp mode.",
+      "check": "Long test drive with light and moderate throttle. Scan for CVT codes such as P17F0, P17F1, P0744, P0868 (UNVERIFIED list). Ask for CVT fluid service history.",
+      "cost": "Valve body or reprogram $500 to $1,500; replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Norman/Weckwerth/Gann, final approval 2020-03-10. Altima 2013-2016, Sentra 2013-2017, Versa 2012-2017, Versa Note 2014-2017, Juke 2013-2017",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "84 months from in-service date: effectively expired on all these units by 2026. Check by VIN anyway."
+    },
+    {
+      "id": "NIS-012a",
+      "models": [
+        "Rogue"
+      ],
+      "year_from": 2014,
+      "year_to": 2018,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder and failure. Rogue 2014-2018 and Pathfinder 2015-2018 extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, whine, hesitation, limp mode.",
+      "check": "Same as NIS-011. On Pathfinder also check for judder towing history.",
+      "cost": "Replacement $3,500 to $7,500 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Stringer/Lane, final approval 2022-03-23",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "Likely expired by time on most units. Hybrids excluded."
+    },
+    {
+      "id": "NIS-012b",
+      "models": [
+        "Pathfinder"
+      ],
+      "year_from": 2015,
+      "year_to": 2018,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "CVT judder and failure. Rogue 2014-2018 and Pathfinder 2015-2018 extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, whine, hesitation, limp mode.",
+      "check": "Same as NIS-011. On Pathfinder also check for judder towing history.",
+      "cost": "Replacement $3,500 to $7,500 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Stringer/Lane, final approval 2022-03-23",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "Likely expired by time on most units. Hybrids excluded."
+    },
+    {
+      "id": "NIS-013a",
+      "models": [
+        "Altima"
+      ],
+      "year_from": 2017,
+      "year_to": 2018,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "Martinez settlement: 2017-2018 Altima and 2018-2019 Sentra, Versa, Versa Note extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, hesitation, whine.",
+      "check": "Same as NIS-011.",
+      "cost": "Replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Martinez, preliminary approval 2022-08-17",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "2019 units with low miles may still be inside 84 months if in-service was late 2019. Check by VIN."
+    },
+    {
+      "id": "NIS-013b",
+      "models": [
+        "Sentra",
+        "Versa",
+        "Versa Note"
+      ],
+      "year_from": 2018,
+      "year_to": 2019,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "Martinez settlement: 2017-2018 Altima and 2018-2019 Sentra, Versa, Versa Note extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, hesitation, whine.",
+      "check": "Same as NIS-011.",
+      "cost": "Replacement $3,500 to $7,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Martinez, preliminary approval 2022-08-17",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "2019 units with low miles may still be inside 84 months if in-service was late 2019. Check by VIN."
+    },
+    {
+      "id": "NIS-014a",
+      "models": [
+        "Murano"
+      ],
+      "year_from": 2015,
+      "year_to": 2018,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "Beaver settlement: 2015-2018 Murano and 2016-2018 Maxima extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, hesitation, whine.",
+      "check": "Same as NIS-011.",
+      "cost": "Replacement $4,000 to $8,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Beaver, effective 2025-10-05",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "Maxima applies 2016-2018 only. Hybrids excluded."
+    },
+    {
+      "id": "NIS-014b",
+      "models": [
+        "Maxima"
+      ],
+      "year_from": 2016,
+      "year_to": 2018,
+      "powertrain": "CVT",
+      "component": "CVT (Jatco)",
+      "issue": "Beaver settlement: 2015-2018 Murano and 2016-2018 Maxima extended to 84 months/84,000 miles.",
+      "symptoms": "Shudder, hesitation, whine.",
+      "check": "Same as NIS-011.",
+      "cost": "Replacement $4,000 to $8,000 (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Warranty extension (settlement)",
+      "ref_id": "Beaver, effective 2025-10-05",
+      "sources": [
+        "S4"
+      ],
+      "status": "verified",
+      "notes": "Maxima applies 2016-2018 only. Hybrids excluded."
+    },
+    {
+      "id": "NIS-015",
+      "models": [
+        "Altima",
+        "Sentra",
+        "Versa",
+        "Murano",
+        "Rogue",
+        "Maxima",
+        "Quest",
+        "Cube"
+      ],
+      "year_from": 2003,
+      "year_to": 2012,
+      "powertrain": "CVT (first gen, JF010E/JF011E)",
+      "component": "CVT (Jatco)",
+      "issue": "Early CVTs. Nissan extended coverage to 10 years/120,000 miles on 2003-2010 CVT vehicles; expired on nearly all.",
+      "symptoms": "Whine, shudder, slip, overheating limp mode.",
+      "check": "Same as NIS-011.",
+      "cost": "Replacement $3,000 to $6,000 (UNVERIFIED); often more than the car is worth",
+      "severity": "RED",
+      "ref_type": "Warranty extension (expired)",
+      "ref_id": "Nissan 10yr/120k CVT extension",
+      "sources": [
+        "S4"
+      ],
+      "status": "partial",
+      "notes": "Price these as wholesale-only unless the CVT has been replaced with receipts."
+    },
+    {
+      "id": "NIS-016",
+      "models": [
+        "Rogue",
+        "Altima"
+      ],
+      "year_from": 2019,
+      "year_to": 2024,
+      "powertrain": "VC-Turbo: KR15DDT 1.5L (Rogue 2021-2024 per report), KR20DDET 2.0L (Altima 2019-2020)",
+      "component": "Engine bearings",
+      "issue": "Possible bearing manufacturing flaws can damage the engine and cause failure while driving. Also Infiniti QX50 2019-2022, QX55 2022.",
+      "symptoms": "Knocking or abnormal engine noise, check engine light. Usually progresses over time.",
+      "check": "Run VIN on NHTSA lookup for 25V437 and completion. Cold start and listen for knock. Scan for codes. Ask for recall paperwork (oil pan inspection or engine replacement).",
+      "cost": "Free at Nissan dealer if open",
+      "severity": "RED",
+      "ref_type": "Recall",
+      "ref_id": "25V437",
+      "sources": [
+        "S5",
+        "S6"
+      ],
+      "status": "verified",
+      "notes": "An open 25V437 on a car with any engine noise is a walk-away or wholesale-only until the dealer clears it."
+    },
+    {
+      "id": "NIS-017",
+      "models": [
+        "Rogue"
+      ],
+      "year_from": 2017,
+      "year_to": 2018,
+      "powertrain": "All with automatic emergency braking",
+      "component": "Automatic emergency braking",
+      "issue": "NHTSA investigated false automatic emergency braking (about 553,000 Rogues).",
+      "symptoms": "Sudden braking with nothing ahead.",
+      "check": "Ask the seller. Check for front radar software update. Watch on the test drive.",
+      "cost": "Software update at dealer (UNVERIFIED)",
+      "severity": "INFO",
+      "ref_type": "Investigation",
+      "ref_id": "PE19010 / DP19001",
+      "sources": [
+        "S9"
+      ],
+      "status": "partial",
+      "notes": ""
+    },
+    {
+      "id": "NIS-018",
+      "models": [
+        "Altima"
+      ],
+      "year_from": 2013,
+      "year_to": 2018,
+      "powertrain": "All",
+      "component": "Secondary hood latch",
+      "issue": "Secondary hood latch can corrode and let the hood open while driving.",
+      "symptoms": "Hood pops or flutters; hood not latched message.",
+      "check": "Run VIN on NHTSA lookup. Open and close hood twice; make sure the secondary latch catches.",
+      "cost": "Free if open",
+      "severity": "AMBER",
+      "ref_type": "Recall",
+      "ref_id": "20V315",
+      "sources": [
+        "S10",
+        "S15"
+      ],
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "id": "NIS-019",
+      "models": [
+        "Altima",
+        "Sentra"
+      ],
+      "year_from": 2002,
+      "year_to": 2006,
+      "powertrain": "QR25DE 2.5L I4",
+      "component": "Pre-catalytic converter / exhaust manifold",
+      "issue": "Pre-cat substrate breaks up and can be pulled into the engine, causing oil burn and engine damage. Related recall 03V084000.",
+      "symptoms": "Oil burning, rattle from manifold area, loss of power, P0420.",
+      "check": "Cold start rattle at exhaust manifold. Look for blue smoke. Check oil level on the dipstick (low oil = red flag). Run VIN for 03V084000.",
+      "cost": "Manifold with cat $500 to $1,200; engine if ingested (UNVERIFIED)",
+      "severity": "RED",
+      "ref_type": "Recall",
+      "ref_id": "03V084000 (applicable years to be confirmed by VIN)",
+      "sources": [
+        "S11"
+      ],
+      "status": "partial",
+      "notes": ""
+    },
+    {
+      "id": "NIS-020",
+      "models": [
+        "Maxima",
+        "Altima",
+        "Quest",
+        "Murano",
+        "Pathfinder"
+      ],
+      "year_from": 2004,
+      "year_to": 2008,
+      "powertrain": "VQ35DE 3.5L V6",
+      "component": "Timing chain area whine",
+      "issue": "Buzz or whine from the timing chain area on VQ35 engines; Nissan bulletin NTB07-042.",
+      "symptoms": "Whine rising with RPM.",
+      "check": "Cold start and rev with the hood open. Scan for cam timing codes.",
+      "cost": "$1,200 to $2,500 (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "TSB",
+      "ref_id": "NTB07-042",
+      "sources": [
+        "S12"
+      ],
+      "status": "partial",
+      "notes": "Model list beyond Maxima is not yet verified."
+    },
+    {
+      "id": "NIS-021",
+      "models": [
+        "Leaf"
+      ],
+      "year_from": 2011,
+      "year_to": 2017,
+      "powertrain": "24 or 30 kWh pack, no active thermal management",
+      "component": "Traction battery",
+      "issue": "Battery capacity loss, faster in heat. Range shrinks, which drives value.",
+      "symptoms": "Fewer capacity bars, short range.",
+      "check": "Count capacity bars on the dash (12 is full). Ask for a LeafSpy state-of-health reading. Note range on full charge.",
+      "cost": "Pack replacement often more than the car is worth (UNVERIFIED)",
+      "severity": "AMBER",
+      "ref_type": "Known pattern",
+      "ref_id": "",
+      "sources": [],
+      "status": "unverified",
+      "notes": "Find a primary source before quoting."
+    },
+    {
+      "id": "NIS-022",
+      "models": [
+        "Sentra",
+        "Maxima",
+        "Pathfinder",
+        "Frontier",
+        "Xterra",
+        "Altima"
+      ],
+      "year_from": 2001,
+      "year_to": 2006,
+      "powertrain": "All",
+      "component": "Takata airbag inflators",
+      "issue": "Older Nissans with Takata inflators were recalled; Nissan issued do-not-drive warnings on some unrepaired units.",
+      "symptoms": "None until a crash.",
+      "check": "ALWAYS run the VIN on NHTSA recall lookup. An open Takata recall is a hard stop until repaired.",
+      "cost": "Free at Nissan dealer",
+      "severity": "RED",
+      "ref_type": "Recall",
+      "ref_id": "Multiple, by VIN",
+      "sources": [],
+      "status": "unverified",
+      "notes": "Exact model and year list not yet confirmed. Treat as check every VIN."
+    }
+  ],
+  "general_checklist": [
+    {
+      "section": "Paperwork and identity",
+      "items": [
+        "VIN on dash, door jamb, and title all match",
+        "Title in seller's name; title brand (salvage, rebuilt, flood, lemon) = WALK-AWAY",
+        "Lien noted yes or no (no payoff numbers here)",
+        "History report run (Carfax or AutoCheck): accidents, owners, odometer events",
+        "NHTSA recall lookup by VIN: open recalls listed, Takata or park-it = stop"
+      ]
+    },
+    {
+      "section": "Walk-around",
+      "items": [
+        "Paint meter every panel; flag over 2x factory reading",
+        "Panel gaps, overspray, mismatched tint, bolt marks on fenders and hood",
+        "Frame rails, rockers, cab corners, bed mounts: rust or kinks",
+        "Flood signs: silt under carpet, rust on seat rails, musty smell",
+        "Tires: tread per corner and DOT date; uneven wear = alignment or suspension",
+        "Glass, lights, wheels, curb rash"
+      ]
+    },
+    {
+      "section": "Cold start (engine must be cold)",
+      "items": [
+        "Coolant reservoir looked at BEFORE start: color, level, milkshake",
+        "Start noise: chain rattle, whine, knock, lifter tick",
+        "Smoke at start: blue (oil), white sweet (coolant), black (fuel)",
+        "Warning lights come on at key-on and go out"
+      ]
+    },
+    {
+      "section": "Fluids",
+      "items": [
+        "Oil level and condition; sludge under fill cap",
+        "ATF or CVT fluid: color, smell, level if there is a dipstick",
+        "Brake fluid, power steering, leaks under the car after it sits"
+      ]
+    },
+    {
+      "section": "Scan (Foxwell)",
+      "items": [
+        "Read all codes, all modules",
+        "Readiness monitors: NOT READY can mean codes were just cleared = FLAG",
+        "Record mileage on cluster vs. history report"
+      ]
+    },
+    {
+      "section": "Test drive",
+      "items": [
+        "Light throttle 20 to 45 mph: shudder or judder (CVT)",
+        "Full throttle merge: flare, slip, hesitation",
+        "Brakes: pulsation, pull, noise",
+        "Steering and suspension: clunks, wander, alignment",
+        "HVAC both directions, all fan speeds; 4WD engage if equipped"
+      ]
+    }
+  ],
+  "walkaway_rules": [
+    "Title brand present (salvage, rebuilt, flood, lemon)",
+    "VIN mismatch anywhere",
+    "Odometer discrepancy",
+    "Frame damage or structural rust",
+    "Flood signs",
+    "CVT or automatic failure symptoms on the drive",
+    "Coolant and ATF cross-contamination (milkshake)",
+    "Open Takata or park-it recall not repaired"
+  ],
+  "market_snapshots": [
+    {
+      "year": 2005,
+      "model": "Frontier",
+      "source": "S13",
+      "retrieved": "2026-12-06",
+      "listings": 31,
+      "sample": 20,
+      "low": 3995,
+      "high": 13999,
+      "avg_of_sample": 9531,
+      "avg_miles_of_sample": 180001,
+      "kind": "National dealer asking prices, all trims and drivetrains. Not KBB, not a buy price."
+    }
+  ]
+}
