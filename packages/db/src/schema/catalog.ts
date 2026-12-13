@@ -11,6 +11,8 @@ export const catalogMakes = sqliteTable("catalog_makes", {
   code: text("code").notNull(), // NIS
   catalogVersion: text("catalog_version").notNull(),
   builtOn: text("built_on"), // plain date
+  schemaVersion: text("schema_version"), // appraisal db JSON schema_version, e.g. "1.0"
+  notes: text("notes"),
 });
 
 export const vehicleGenerations = sqliteTable("vehicle_generations", {
@@ -55,6 +57,7 @@ export const knownIssues = sqliteTable("known_issues", {
 
 export const catalogSources = sqliteTable("catalog_sources", {
   ...base(),
+  key: text("key"), // S1, S2 ... from the appraisal db JSON
   url: text("url").notNull().unique(),
   title: text("title"),
   retrievedAt: text("retrieved_at"), // left empty until Brian decides (see plan)
@@ -77,4 +80,46 @@ export const catalogVersions = sqliteTable("catalog_versions", {
   sourceFile: text("source_file").notNull(),
   rowCount: integer("row_count").notNull(),
   report: json<Record<string, unknown>>("report"),
+});
+
+/** General pre-appraisal checklist, per make, from the appraisal db JSON. */
+export const catalogChecklist = sqliteTable("catalog_checklist", {
+  ...base(),
+  make: text("make").notNull(),
+  section: text("section").notNull(),
+  item: text("item").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+});
+
+/** Walk-away rules printed on the pre-appraisal sheet, per make. */
+export const catalogWalkaway = sqliteTable("catalog_walkaway", {
+  ...base(),
+  make: text("make").notNull(),
+  rule: text("rule").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+});
+
+/** Public asking-price snapshots from the catalog. Never KBB, never a buy price. */
+export const catalogMarketSnapshots = sqliteTable("catalog_market_snapshots", {
+  ...base(),
+  make: text("make").notNull(),
+  model: text("model").notNull(),
+  year: integer("year").notNull(),
+  sourceKey: text("source_key").notNull(),
+  listings: integer("listings"),
+  sample: integer("sample"),
+  lowCents: cents("low_cents"),
+  highCents: cents("high_cents"),
+  avgCents: cents("avg_cents"),
+  avgMiles: integer("avg_miles"),
+  kind: text("kind").notNull(),
+  retrievedAt: text("retrieved_at"),
+});
+
+/** vPIC decode results, cached forever by VIN (ADDENDUM 3). */
+export const vinCache = sqliteTable("vin_cache", {
+  ...base(),
+  vin: text("vin").notNull().unique(),
+  vpicJson: json<Record<string, unknown>>("vpic_json").notNull(),
+  decodedAt: text("decoded_at").notNull(),
 });

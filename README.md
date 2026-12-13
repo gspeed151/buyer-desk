@@ -24,7 +24,9 @@ macOS may ask "are you sure you want to open it?" the first time. Right-click th
 | `apps/web` | The Next.js app (pages) |
 | `packages/db` | Tables, migrations, catalog loader, practice data |
 | `packages/core` | Pure math and rules (money, VIN check, settings, PII guard) |
-| `packages/feeds` | Feed adapter contract and the Connections list |
+| `packages/feeds` | Feed adapter contract, the Connections list, NHTSA vPIC and recalls clients |
+| `tools/appraisal-intel` | Chett's `data.py` (source of truth) and `build.py` (regenerates the JSON, CSVs, chart) |
+| `data/probes/` | Raw output from `pnpm probe` |
 
 ## For developers
 
@@ -32,11 +34,19 @@ macOS may ask "are you sure you want to open it?" the first time. Right-click th
 pnpm i
 pnpm db:reset   # rebuild data/buyerdesk.db: tables, Nissan catalog, practice data (erases the file)
 pnpm dev        # http://127.0.0.1:3000
-pnpm test       # PII scan, em dash scan, catalog counts, core math
+pnpm test       # PII scan, em dash scan, catalog load, printout acceptance checks, core math
+pnpm import:appraisal [file.json ...]   # load appraisal-intel JSON files (default: the Nissan file)
+pnpm probe      # run on the Mac: checks NHTSA, Nissan newsroom and FRED, saves raw answers to data/probes/
 pnpm typecheck
 pnpm backup     # manual backup
 ```
 
 Changing tables: edit `packages/db/src/schema/*.ts`, then `pnpm --filter @bd/db generate` to write a new migration.
 
-Adding a make: follow [docs/CATALOGING_PROCESS.md](docs/CATALOGING_PROCESS.md), drop `{make}_generations.csv` and `{make}_issues.csv` into `packages/db/seed/data/`.
+Adding a make: follow [docs/CATALOGING_PROCESS.md](docs/CATALOGING_PROCESS.md) to make a `{make}_appraisal_db.json` (schema 1.0), then `pnpm import:appraisal path/to/file.json`. No code change. To ship it with every reset, add the file to `DEFAULT_FILES` in `packages/db/seed/appraisal-db.ts`.
+
+New Nissan data: Chett edits `data.py`, runs `APPRAISAL_OUT=some/folder python3 tools/appraisal-intel/build.py`, and the new JSON replaces `packages/db/seed/data/nissan_appraisal_db.json`. Never hand edit the JSON.
+
+## Pre-appraisal sheet
+
+Appraisal, then **New pre-appraisal sheet** (`/appraisal/printout`). Type a VIN (or a partial with `*`) or a year and model, press Build, then Print. Letter size, two pages. The customer name prints but is never saved or sent to the server.

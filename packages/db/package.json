@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts", "./schema": "./src/schema/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./printout": "./src/printout.ts"
+  },
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate": "tsx src/migrate.ts",
     "reset": "tsx src/reset.ts",
     "backup": "tsx src/backup.ts",
     "seed:fake": "tsx seed/fake.ts",
-    "seed:catalog": "tsx seed/catalog.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

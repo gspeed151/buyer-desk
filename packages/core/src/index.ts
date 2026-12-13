@@ -4,3 +4,4 @@ export * from "./pii";
 export * from "./copylint";
 export * from "./vin";
 export * from "./settings";
+export * from "./printout";

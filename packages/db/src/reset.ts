@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { dbPath, openDb } from "./client";
 import { runMigrations } from "./migrate";
 import { loadReference } from "../seed/reference";
-import { loadCatalog } from "../seed/catalog";
+import { loadCatalog } from "../seed/appraisal-db";
 import { loadFake } from "../seed/fake";
 
 export function resetDb(file = dbPath(), opts: { fake?: boolean } = { fake: true }) {
@@ -11,7 +11,7 @@ export function resetDb(file = dbPath(), opts: { fake?: boolean } = { fake: true
   runMigrations(file);
   const { db, sqlite } = openDb(file);
   loadReference(db);
-  const report = loadCatalog(db);
+  const [report] = loadCatalog(db);
   if (opts.fake) loadFake(db);
   sqlite.close();
   return report;

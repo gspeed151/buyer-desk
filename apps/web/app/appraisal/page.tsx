@@ -3,6 +3,7 @@ import { formatCents } from "@bd/core";
 import { db, s, getSettings } from "@/lib/db";
 import { fmtDate, today } from "@/lib/dates";
 import { Card, PageHeader, Badge, SeverityBadge, StatusBadge, Empty, NotStarted } from "@/components/ui";
+import Link from "next/link";
 import { PrintButton } from "@/components/print-button";
 
 const SECTIONS = ["Paperwork and identity", "History report", "Walk-around", "Cold start", "Fluids", "Scan tool", "Test drive", "Recalls", "Known issues", "Numbers"];
@@ -14,7 +15,7 @@ export default function AppraisalPage() {
   const practice = !getSettings().value.general.storeAiApproved;
   const c = db().select().from(s.cases).where(eq(s.cases.isPractice, practice)).orderBy(desc(s.cases.createdAt)).get();
   const rules = db().select().from(s.walkawayRules).orderBy(asc(s.walkawayRules.sortOrder)).all();
-  if (!c) return (<><PageHeader title="Appraisal" /><Empty>No cases yet.</Empty></>);
+  if (!c) return (<><PageHeader title="Appraisal"><Link href="/appraisal/printout" className="no-print text-sm">New pre-appraisal sheet</Link></PageHeader><Empty>No cases yet.</Empty></>);
   const items = db().select().from(s.caseItems).where(eq(s.caseItems.caseId, c.id)).all();
   const issues = db().select().from(s.knownIssues).all().filter((i) => i.models.includes(c.model) && i.yearFrom <= c.year && c.year <= i.yearTo);
   const walk = items.find((i) => i.result === "walk_away");
@@ -23,6 +24,7 @@ export default function AppraisalPage() {
   return (
     <>
       <PageHeader title="Appraisal" lead="One case per car. Each clue gets PASS, FLAG or WALK-AWAY. Any walk-away turns the case red.">
+        <Link href="/appraisal/printout" className="no-print rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white no-underline dark:bg-zinc-100 dark:text-zinc-900">New pre-appraisal sheet</Link>
         <PrintButton label="Print case sheet" />
       </PageHeader>
       <Card className={walk ? "border-red-400" : ""}>

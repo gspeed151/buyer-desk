@@ -4,6 +4,13 @@ Newest first. Dates are Pacific.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-13 | Kept SQLite on AI_DRIVE (Brian re-confirmed after Chett flagged the spec says Postgres) | Portable between Macs, no Docker. Jobs use a small in-app scheduler; backups copy the db file. |
+| 2026-12-13 | Catalog now loads from `nissan_appraisal_db.json` (schema 1.0) via `pnpm import:appraisal [file]`, not the CSVs | Chett's handoff: the JSON is the feed; data.py and build.py (in `tools/appraisal-intel/`) regenerate it. Issues upsert by code so ids stay stable. |
+| 2026-12-13 | Source `retrieved_at` now filled from the JSON | The JSON carries retrieved dates (2026-12-06), which settles the open item below. |
+| 2026-12-13 | Pre-appraisal sheet: catalog recall rows print in the issue table, sorted RED, AMBER, INFO; live NHTSA recalls get their own table | Matches the prototype and acceptance check 2 (NIS-001, NIS-022, NIS-002, then the four 2005 recall rows). |
+| 2026-12-13 | vPIC and NHTSA recalls are called server side and cached (VIN forever, recalls 24 h) | Browser CORS is unproven. `pnpm probe` records the CORS header on the Mac. |
+| 2026-12-13 | Customer name is print-only: browser state, never in a server action | ADDENDUM 2. Tested by scanning the db, WAL and logs after a save. |
+| 2026-12-13 | `tools/appraisal-intel/build.py` output folder is overridable with `APPRAISAL_OUT` | So it can run outside the Claude project folder. No other change to Chett's scripts. |
 | 2026-12-06 | Catalog IDs may carry a letter suffix (NIS-011a) | The Nissan v1 CSV uses suffixes for split rows. CATALOGING_PROCESS.md says `{MAKE3}-###`; loader accepts both. |
 | 2026-12-06 | Source `retrieved_at` left empty | The issues CSV has links but no retrieved dates. Waiting on Brian: stamp 2026-12-06 or leave blank. |
 | 2026-12-06 | NIS-021 and NIS-022 load with no source | They have no source in the CSV and are marked unverified. They show in the verify queue. |
