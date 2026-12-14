@@ -13,7 +13,7 @@ export default function PrintoutPage() {
   return (
     <>
       <div className="no-print">
-        <PageHeader title="VIN decoder and pre-appraisal sheet" lead="Type or paste a VIN and press Build: it decodes the VIN, pulls open recalls and the known issues for that car. Or type the year and model by hand. Print it and take it to the car.">
+        <PageHeader title="VIN decoder and pre-appraisal sheet" lead="Type or paste a VIN for any make and press Build: it decodes the VIN and pulls NHTSA recalls, plus known issues for makes in the catalog (Nissan so far). Or type the year, make and model by hand. Print it and take it to the car.">
           <Link href="/appraisal" className="text-sm">Back to Appraisal</Link>
         </PageHeader>
       </div>

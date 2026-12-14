@@ -18,3 +18,14 @@ describe("money and settings", () => {
     expect(s.pay.frontMinCents.value).toBe(30_000);
   });
 });
+
+import { displayMake } from "../packages/core/src/vin";
+describe("displayMake", () => {
+  it("writes vPIC capitals the normal way", () => {
+    expect(displayMake("TOYOTA")).toBe("Toyota");
+    expect(displayMake("MERCEDES-BENZ")).toBe("Mercedes-Benz");
+    expect(displayMake("LAND ROVER")).toBe("Land Rover");
+    expect(displayMake("BMW")).toBe("BMW");
+    expect(displayMake("gmc")).toBe("GMC");
+  });
+});

@@ -51,7 +51,7 @@ export function PreAppraisalSheet({ data, header, practice }: { data: SheetData;
         <Field label="Year / Make / Model">{ymm}</Field>
         <Field label="Trim / Cab / Drive">{trim}</Field>
         <Field label="Engine / Trans">{engine}</Field>
-        <Field label="Generation">{data.generation ? `${data.generation.generation} (${data.generation.yearFrom} to ${data.generation.yearTo}) ${data.generation.status}` : "not in database"}</Field>
+        <Field label="Generation">{data.generation ? `${data.generation.generation} (${data.generation.yearFrom} to ${data.generation.yearTo}) ${data.generation.status}` : data.inCatalog ? "not in database" : `${data.make} not in catalog yet`}</Field>
         <Field label="KBB range (from lead ICO, typed by hand)" wide>{kbb}</Field>
         <Field label="Public market snapshot (not KBB)" wide>
           {data.market
@@ -84,7 +84,7 @@ export function PreAppraisalSheet({ data, header, practice }: { data: SheetData;
           </tbody>
         </table>
       ) : (
-        <p className="mt-1 text-sm" data-testid="no-data">No data for this make or model yet.</p>
+        <p className="mt-1 text-sm" data-testid="no-data">No data for this make or model yet.{!data.inCatalog && ` ${data.make} is not in the issue catalog (Nissan only so far). Use the NHTSA recalls and the general checklist below.`}</p>
       )}
 
       <h2 className="mt-4 border-b border-zinc-400 text-base font-bold">NHTSA recalls for {ymm || "this vehicle"}</h2>

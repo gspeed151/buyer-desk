@@ -7,11 +7,13 @@ import { buildSheet, saveCase } from "./actions";
 const input = "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900";
 const label = "block text-xs font-medium text-zinc-600 dark:text-zinc-400";
 const digits = (v: string) => v.replace(/[^\d]/g, "");
+const COMMON_MAKES = ["Acura", "Audi", "BMW", "Buick", "Cadillac", "Chevrolet", "Chrysler", "Dodge", "Ford", "Genesis", "GMC", "Honda", "Hyundai", "Infiniti", "Jeep", "Kia", "Land Rover", "Lexus", "Lincoln", "Mazda", "Mercedes-Benz", "Mitsubishi", "Nissan", "Porsche", "Ram", "Subaru", "Tesla", "Toyota", "Volkswagen", "Volvo"];
 const toCents = (v: string) => (digits(v) ? Number(digits(v)) * 100 : null);
 
 export function PrintoutBuilder({ models, practice }: { models: string[]; practice: boolean }) {
   const [vin, setVin] = useState("");
   const [year, setYear] = useState("");
+  const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   // Print-only. Lives in this component's state, is never sent to the server, and is gone on reload.
   const [customerName, setCustomerName] = useState("");
@@ -23,10 +25,11 @@ export function PrintoutBuilder({ models, practice }: { models: string[]; practi
 
   const build = () => start(async () => {
     setMsg(null);
-    const data = await buildSheet({ vin: vin.trim(), year: year ? Number(year) : null, model });
+    const data = await buildSheet({ vin: vin.trim(), year: year ? Number(year) : null, make, model });
     setSheet(data);
     if (data.year) setYear(String(data.year));
     if (data.model) setModel(data.model);
+    if (data.make) setMake(data.make);
   });
 
   const save = () => start(async () => {
@@ -42,7 +45,7 @@ export function PrintoutBuilder({ models, practice }: { models: string[]; practi
   return (
     <>
       <form className="no-print grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900" onSubmit={(e) => { e.preventDefault(); build(); }} autoComplete="off">
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 lg:col-span-1">
           <label className={label} htmlFor="vin">VIN (17 characters, use * for unknown ones)</label>
           <input id="vin" className={`${input} font-mono uppercase`} maxLength={17} value={vin} onChange={(e) => setVin(e.target.value.toUpperCase())} spellCheck={false} />
         </div>
@@ -51,9 +54,14 @@ export function PrintoutBuilder({ models, practice }: { models: string[]; practi
           <input id="year" className={input} inputMode="numeric" value={year} onChange={(e) => setYear(digits(e.target.value).slice(0, 4))} />
         </div>
         <div>
+          <label className={label} htmlFor="make">Make (any)</label>
+          <input id="make" className={input} list="makes" placeholder="Nissan" value={make} onChange={(e) => setMake(e.target.value)} />
+          <datalist id="makes">{COMMON_MAKES.map((m) => <option key={m} value={m} />)}</datalist>
+        </div>
+        <div>
           <label className={label} htmlFor="model">Model</label>
           <input id="model" className={input} list="models" value={model} onChange={(e) => setModel(e.target.value)} />
-          <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
+          <datalist id="models">{(!make || /^nissan$/i.test(make.trim()) ? models : []).map((m) => <option key={m} value={m} />)}</datalist>
         </div>
         <div className="sm:col-span-2">
           <label className={label} htmlFor="cust">Customer name (prints only, never saved)</label>
@@ -71,7 +79,7 @@ export function PrintoutBuilder({ models, practice }: { models: string[]; practi
           <button type="button" disabled={!sheet} onClick={() => window.print()} className="rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">Print</button>
           <button type="button" disabled={!sheet || pending} onClick={save} className="rounded-md border border-zinc-300 px-4 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">Save as a case</button>
           {sheet && (sheet.vin || (sheet.year && sheet.model)) && (
-            <a href={`/comps?${new URLSearchParams(sheet.vin && !sheet.vin.includes("*") ? { vin: sheet.vin, ...(digits(header.miles) && { miles: digits(header.miles) }) } : { year: String(sheet.year ?? ""), model: sheet.model ?? "", ...(digits(header.miles) && { miles: digits(header.miles) }) }).toString()}`} className="rounded-md border border-zinc-300 px-4 py-2 text-sm no-underline dark:border-zinc-700">Market comps for this car</a>
+            <a href={`/comps?${new URLSearchParams(sheet.vin && !sheet.vin.includes("*") ? { vin: sheet.vin, ...(digits(header.miles) && { miles: digits(header.miles) }) } : { year: String(sheet.year ?? ""), make: sheet.make, model: sheet.model ?? "", ...(digits(header.miles) && { miles: digits(header.miles) }) }).toString()}`} className="rounded-md border border-zinc-300 px-4 py-2 text-sm no-underline dark:border-zinc-700">Market comps for this car</a>
           )}
           {msg && <span className="text-sm" role="status">{msg}</span>}
         </div>
