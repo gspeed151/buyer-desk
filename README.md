@@ -67,3 +67,11 @@ Rules: requests to one site are at least 3 seconds apart (`general.minSecondsBet
 ## Pre-appraisal sheet
 
 **VIN decoder** in the left menu (`/appraisal/printout`), also linked from the Appraisal page. Type a VIN (or a partial with `*`) or a year and model, press Build, then Print. Letter size, two pages. The customer name prints but is never saved or sent to the server.
+
+## Market comps
+
+**Market comps** in the left menu (`/comps`), also a button on the VIN decoder after you build a sheet. One screen per car, never printed: VIN decode, recalls and known issues, live retail comps within 100 miles of 98033, one-click searches on the big sites, wholesale slots, and the comps you saved. ZIP, radius, years either side, cache time and every search link address are in Settings under Market comps.
+
+- **Live retail comps** come from MarketCheck's licensed API. Get a free key (500 searches a month) at marketcheck.com, then add `MARKETCHECK_API_KEY=your-key` to `apps/web/.env.local` (git ignores it) and restart. Each car is cached 60 minutes so reloads do not spend searches. Run `pnpm probe:marketcheck` once after adding the key to save a real answer to `data/probes/` and check the parser.
+- **CarGurus, Cars.com, Autotrader, Facebook Marketplace, Craigslist, KBB** are links you open yourself. Buyer Desk never reads those sites (their terms forbid it). Save what you find with "Add a comp you found"; phone numbers and emails typed into notes are removed.
+- **Wholesale** (Manheim MMR, the store's appraisal tool, Black Book, J.D. Power, ACV) shows "Not connected" until keys exist. With keys set it says "Key found, adapter not built yet": each adapter gets built against a real test account.

@@ -21,6 +21,7 @@
     "lint": "vitest run tests/emdash.test.ts tests/pii.test.ts",
     "import:appraisal": "tsx scripts/import-appraisal-db.ts",
     "probe": "tsx scripts/probes/run-probes.ts",
+    "probe:marketcheck": "tsx scripts/probes/marketcheck.ts",
     "feeds:run": "tsx scripts/run-feeds.ts"
   },
   "devDependencies": {

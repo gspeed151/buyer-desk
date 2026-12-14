@@ -28,6 +28,22 @@ export function scheduleHours(schedule: string): number {
   return Number.isFinite(n) && n > 0 ? n : 24;
 }
 
+/** One-click searches on the big sites. Opening a link is you browsing; the app never reads those pages. */
+export function defaultSearchLinks(): { key: string; label: string; url: string; note: string }[] {
+  return [
+    { key: "cargurus", label: "CarGurus", url: "https://www.cargurus.com/Cars/searchResults.action?zip={zip}&distance={radius}&startYear={yearFrom}&endYear={yearTo}&searchText={query}", note: "Check the deal ratings and days on lot." },
+    { key: "cars-com", label: "Cars.com", url: "https://www.cars.com/shopping/results/?stock_type=used&makes[]={makeSlug}&models[]={makeSlug}-{modelSlug}&year_min={yearFrom}&year_max={yearTo}&zip={zip}&maximum_distance={radius}", note: "" },
+    { key: "autotrader", label: "Autotrader", url: "https://www.autotrader.com/cars-for-sale/used-cars/{makeSlug}/{modelSlug}?zip={zip}&searchRadius={radius}&startYear={yearFrom}&endYear={yearTo}", note: "" },
+    { key: "facebook", label: "Facebook Marketplace", url: "https://www.facebook.com/marketplace/seattle/search?query={query}&minYear={yearFrom}&maxYear={yearTo}&radius={radiusKm}", note: "Private sellers. Check the location filter says 100 miles." },
+    { key: "craigslist", label: "Craigslist", url: "https://seattle.craigslist.org/search/cta?auto_make_model={make}+{model}&min_auto_year={yearFrom}&max_auto_year={yearTo}&postal={zip}&search_distance={radius}", note: "Private sellers and small lots." },
+    { key: "kbb", label: "KBB values", url: "https://www.kbb.com/{makeSlug}/{modelSlug}/{year}/", note: "Values, not comps. Type what you get into the case." },
+  ];
+}
+
+export function defaultComps() {
+  return { zip: "98033", radiusMiles: 100, yearsEitherSide: 0, cacheMinutes: 60, maxListings: 50, marketcheckUrl: "https://api.marketcheck.com/v2/search/car/active", searchLinks: defaultSearchLinks() };
+}
+
 export const settingsSchema = z.object({
   general: z.object({
     appName: z.string().default("Buyer Desk"),
@@ -99,6 +115,16 @@ export const settingsSchema = z.object({
     holdingCentsPerDay: cents.default(3_500),
     targetDays: z.number().int().default(45),
   }),
+  // Market comps screen. Search links are templates: {year} {make} {model} {makeSlug} {modelSlug} {zip} {radius} {radiusKm} {query} {vin}.
+  comps: z.object({
+    zip: z.string().default("98033"),
+    radiusMiles: z.number().int().min(1).default(100),
+    yearsEitherSide: z.number().int().min(0).max(3).default(0),
+    cacheMinutes: z.number().min(0).default(60),
+    maxListings: z.number().int().min(1).max(50).default(50),
+    marketcheckUrl: z.string().default("https://api.marketcheck.com/v2/search/car/active"),
+    searchLinks: z.array(z.object({ key: z.string(), label: z.string(), url: z.string(), note: z.string().default("") })).default(() => defaultSearchLinks()),
+  }).default(() => defaultComps()),
   backups: z.object({
     keepLast: z.number().int().default(14),
     offDriveFolder: z.string().default(""), // e.g. iCloud Drive/BuyerDesk-Backups, set by Brian
@@ -122,5 +148,6 @@ export const SETTINGS_GROUP_LABELS: Record<keyof Settings, string> = {
   quiz: "Quiz",
   feeds: "Feeds",
   lotradar: "LotRadar defaults",
+  comps: "Market comps",
   backups: "Backups",
 };
