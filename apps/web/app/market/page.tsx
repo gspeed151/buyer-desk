@@ -33,11 +33,12 @@ export default function MarketPage() {
     <>
       <PageHeader title="Market Pulse" lead="Wholesale index, used car price trend and the comps you type in. No marketplace scraping, ever." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Manheim index readings" right={<Badge tone="amber">Practice values</Badge>}>
+        <Card title="Manheim index readings" right={practice ? <Badge tone="amber">Practice values</Badge> : undefined}>
           <TableWrap><table>
             <thead><tr><th>Month</th><th className="text-right">Value</th><th className="text-right">vs last month</th><th className="text-right">vs last year</th></tr></thead>
             <tbody>{readings.map((r) => <tr key={r.id}><td>{r.period}</td><td className="text-right tabular-nums">{r.value.toFixed(1)}</td><td className="text-right tabular-nums">{formatPct(r.mom, 1)}</td><td className="text-right tabular-nums">{formatPct(r.yoy, 1)}</td></tr>)}</tbody>
           </table></TableWrap>
+          {!readings.length && <Empty>No readings typed in yet.</Empty>}
           <p className="mt-2 text-xs text-zinc-500">Real readings get typed in by hand from Cox Automotive (Phase 1 form).</p>
         </Card>
         <Card title="Release calendar (2026)">
@@ -57,14 +58,15 @@ export default function MarketPage() {
           <p className="mt-1 text-xs text-zinc-500">{cpiIsReal ? <>Source: <a href={fredPageUrl(realCpi[0].seriesId)} target="_blank" rel="noreferrer" className="underline">FRED {realCpi[0].seriesId}</a> (U.S. Bureau of Labor Statistics via the St. Louis Fed), seasonally adjusted. Pulled daily; new months land around the middle of the month.</> : "Real series: FRED CUSR0000SETA02, pulled after the first feed run."}</p>
         </Card>
       </div>
-      <Card title="Local comps (typed in by hand)" className="mt-4" right={<Badge tone="amber">Practice values</Badge>}>
+      <Card title="Local comps (typed in by hand)" className="mt-4" right={practice ? <Badge tone="amber">Practice values</Badge> : undefined}>
         <TableWrap><table>
           <thead><tr><th>Seen</th><th>Source</th><th>Vehicle</th><th className="text-right">Miles</th><th className="text-right">Asking</th><th>ZIP</th></tr></thead>
           <tbody>{comps.map((c) => (
             <tr key={c.id} className={c.dateSeen < stale ? "opacity-40" : ""}><td className="whitespace-nowrap">{fmtDate(c.dateSeen)}</td><td>{c.sourceType}</td><td>{c.year} {c.make} {c.model} {c.trim}</td><td className="text-right tabular-nums">{c.miles?.toLocaleString()}</td><td className="text-right tabular-nums">{formatCents(c.askingCents)}</td><td>{c.locationZip}</td></tr>
           ))}</tbody>
         </table></TableWrap>
-        <p className="mt-2 text-xs text-zinc-500">Comps older than 30 days fade out. The add-a-comp form arrives in Phase 1.</p>
+        {!comps.length && <Empty>No comps yet. Look up a car on Market comps and press Keep, or add one you found.</Empty>}
+        <p className="mt-2 text-xs text-zinc-500">Comps older than 30 days fade out. Add comps on the <a href="/comps" className="underline">Market comps</a> screen.</p>
       </Card>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <NotStarted title="Market headlines" phase="Phase 1, optional" href="/settings/connections">Headline search feeds, off by default. Headlines and links only.</NotStarted>
