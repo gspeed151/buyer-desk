@@ -22,13 +22,14 @@ export default async function CompsPage({ searchParams }: { searchParams: SP }) 
   const sp = await searchParams;
   const vin = one(sp.vin).trim().toUpperCase();
   const year = digits(one(sp.year)).slice(0, 4);
+  const make = one(sp.make).trim();
   const model = one(sp.model).trim();
   const miles = digits(one(sp.miles));
   const settings = getSettings().value;
   const practice = !settings.general.storeAiApproved;
   const asked = !!(vin || (year && model));
-  const hub = asked ? await buildHub(db(), { vin, year: year ? Number(year) : null, model, miles: miles ? Number(miles) : null, refresh: one(sp.refresh) === "1" }, settings) : null;
-  const qs = new URLSearchParams({ ...(vin && { vin }), ...(year && { year }), ...(model && { model }), ...(miles && { miles }) });
+  const hub = asked ? await buildHub(db(), { vin, year: year ? Number(year) : null, make, model, miles: miles ? Number(miles) : null, refresh: one(sp.refresh) === "1" }, settings) : null;
+  const qs = new URLSearchParams({ ...(vin && { vin }), ...(year && { year }), ...(make && { make }), ...(model && { model }), ...(miles && { miles }) });
 
   return (
     <>
@@ -36,15 +37,16 @@ export default async function CompsPage({ searchParams }: { searchParams: SP }) 
         <Link href="/appraisal/printout" className="text-sm">VIN decoder and printout</Link>
       </PageHeader>
 
-      <form method="get" className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900" autoComplete="off">
+      <form method="get" className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 dark:border-zinc-800 dark:bg-zinc-900" autoComplete="off">
         <div className="sm:col-span-2">
           <label className={label} htmlFor="vin">VIN</label>
           <input id="vin" name="vin" className={`${input} font-mono uppercase`} maxLength={17} defaultValue={vin} spellCheck={false} />
         </div>
         <div><label className={label} htmlFor="year">Year (if no VIN)</label><input id="year" name="year" className={input} inputMode="numeric" maxLength={4} defaultValue={year} /></div>
+        <div><label className={label} htmlFor="make">Make (if no VIN)</label><input id="make" name="make" className={input} placeholder="Nissan" defaultValue={make} /></div>
         <div><label className={label} htmlFor="model">Model (if no VIN)</label><input id="model" name="model" className={input} defaultValue={model} /></div>
         <div><label className={label} htmlFor="miles">Miles on this car</label><input id="miles" name="miles" className={input} inputMode="numeric" defaultValue={miles} /></div>
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-6">
           <button className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Look it up</button>
           <span className="text-xs text-zinc-500">Searching within {settings.comps.radiusMiles} miles of {settings.comps.zip}. Change it in <Link href="/settings">Settings</Link> under Market comps.</span>
         </div>
@@ -114,7 +116,7 @@ function Hub({ hub, practice, refreshHref }: { hub: HubData; practice: boolean; 
             ))}
           </ul>
         )}
-        {!sheet.hasData && <p className="mt-2 text-xs text-zinc-500">No catalog data for this car yet, so known issues are empty.</p>}
+        {!sheet.hasData && <p className="mt-2 text-xs text-zinc-500">{sheet.inCatalog ? "No catalog data for this car yet, so known issues are empty." : `${sheet.make} is not in the issue catalog yet (Nissan only so far), so known issues are empty. Recalls above are live for any make.`}</p>}
       </Card>
 
       <Card title={`Retail comps within ${area.radiusMiles} miles of ${area.zip}`} className="lg:col-span-3" right={<RetailBadge hub={hub} refreshHref={refreshHref} />}>

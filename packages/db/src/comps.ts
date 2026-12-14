@@ -13,6 +13,7 @@ import * as s from "./schema";
 export interface HubInput {
   vin?: string | null;
   year?: number | null;
+  make?: string | null;
   model?: string | null;
   miles?: number | null;
   /** Skip the cache and ask MarketCheck again. */
@@ -80,7 +81,7 @@ async function retailComps(q: CompQuery | null, settings: Settings["comps"], mil
 export async function buildHub(db: DB, input: HubInput, settings: Settings, deps: HubDeps = {}): Promise<HubData> {
   const now = deps.now ?? new Date();
   const c = settings.comps;
-  const sheet = await prepareSheet(db, { vin: input.vin ?? null, year: input.year ?? null, model: input.model ?? null }, deps);
+  const sheet = await prepareSheet(db, { vin: input.vin ?? null, year: input.year ?? null, make: input.make ?? null, model: input.model ?? null }, deps);
   const miles = input.miles != null && input.miles > 0 ? Math.round(input.miles) : null;
   const ready = !!(sheet.year && sheet.model);
   const q: CompQuery | null = ready ? { year: sheet.year!, make: sheet.make, model: sheet.model!, trim: sheet.decode?.trim ?? null, zip: c.zip, radiusMiles: c.radiusMiles, yearsEitherSide: c.yearsEitherSide, rows: c.maxListings } : null;

@@ -4,7 +4,7 @@
  * Never takes, stores or logs a customer name.
  */
 import { and, asc, eq, gt } from "drizzle-orm";
-import { checkPartialVin, checkVin, matchIssues, sameModel, yearFromVin, type CatalogIssue, type SheetIssue } from "@bd/core";
+import { checkPartialVin, checkVin, displayMake, matchIssues, sameModel, yearFromVin, type CatalogIssue, type SheetIssue } from "@bd/core";
 import { fetchRecalls, fetchVpic, parseRecalls, parseVpic, type RecallRow, type VinDecode } from "@bd/feeds";
 import type { DB } from "./client";
 import { upsertRecalls } from "./feeds";
@@ -25,6 +25,8 @@ export interface SheetData {
   decode: VinDecode | null;
   notes: string[];
   hasData: boolean;
+  /** False when the make has no catalog yet (anything but Nissan today). */
+  inCatalog: boolean;
   generation: { generation: string; yearFrom: number; yearTo: number; status: string; engines: string[]; transmissions: string[] } | null;
   issues: SheetIssue[];
   recalls: { rows: RecallRow[]; from: "live" | "cache" | "none"; retrievedAt: string | null };
@@ -112,8 +114,10 @@ export async function prepareSheet(db: DB, input: SheetInput, deps: SheetDeps = 
   if (rawVin) {
     const partial = rawVin.includes("*") || rawVin.includes("_");
     const chk = partial ? checkPartialVin(rawVin) : checkVin(rawVin);
-    if (!chk.ok) notes.push(`VIN not used: ${chk.reason}`);
+    const softFail = !chk.ok && "checkDigitOnly" in chk && chk.checkDigitOnly;
+    if (!chk.ok && !softFail) notes.push(`VIN not used: ${chk.reason}`);
     else {
+      if (softFail) notes.push(`${chk.reason} Decoded anyway: some imports and older cars do not use the check digit. Compare it to the door jamb and title.`);
       const useVin: string = partial ? rawVin.replace(/_/g, "*") : rawVin;
       vin = useVin;
       const d = await decodeVin(db, useVin, partial, input.year ?? null, deps, now);
@@ -123,8 +127,8 @@ export async function prepareSheet(db: DB, input: SheetInput, deps: SheetDeps = 
   }
 
   const makes = catalogMakeNames(db);
-  const makeIn = decode?.make ?? input.make ?? "Nissan";
-  const make = makes.find((m) => sameModel(m, makeIn)) ?? makeIn;
+  const makeIn = decode?.make ?? (input.make?.trim() || "Nissan");
+  const make = makes.find((m) => sameModel(m, makeIn)) ?? displayMake(makeIn);
   const year = decode?.year ?? input.year ?? (vin ? yearFromVin(vin) : null);
   const models = catalogModels(db, make);
   const modelIn = decode?.model ?? input.model ?? null;
@@ -137,6 +141,7 @@ export async function prepareSheet(db: DB, input: SheetInput, deps: SheetDeps = 
   const issues = model && year ? matchIssues(catalogIssues(db, make), { make, model, year }, { displacementL: decode?.displacementL, transmission: decode?.transmission }) : [];
   const hasData = !!makeRow && !!model && models.some((m) => sameModel(m, model)) && (gens.length > 0 || issues.length > 0);
   if (!model || !year) notes.push("Year and model are needed to match issues. Type them in if the VIN did not decode.");
+  if (!makeRow) notes.push(`${make} is not in the issue catalog yet (Nissan only so far). The decode and NHTSA recalls are live; the checklist below works for any car.`);
 
   const checklistRows = db.select().from(s.catalogChecklist).where(eq(s.catalogChecklist.make, makeRow ? make : "Nissan")).orderBy(asc(s.catalogChecklist.sortOrder)).all();
   const checklist: SheetData["checklist"] = [];
@@ -158,7 +163,7 @@ export async function prepareSheet(db: DB, input: SheetInput, deps: SheetDeps = 
 
   const g = gens[0];
   return {
-    make, model, year, vin, decode, notes, hasData,
+    make, model, year, vin, decode, notes, hasData, inCatalog: !!makeRow,
     generation: g ? { generation: g.generation, yearFrom: g.yearFrom, yearTo: g.yearTo, status: g.status, engines: g.engines, transmissions: g.transmissions } : null,
     issues, recalls, checklist, walkaway,
     market: mk ? { listings: mk.listings, lowCents: mk.lowCents, highCents: mk.highCents, avgCents: mk.avgCents, avgMiles: mk.avgMiles, kind: mk.kind, retrievedAt: mk.retrievedAt, sourceKey: mk.sourceKey } : null,

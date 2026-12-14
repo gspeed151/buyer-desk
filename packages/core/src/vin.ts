@@ -6,7 +6,7 @@ const TRANSLIT: Record<string, number> = {
 };
 const WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
 
-export type VinCheck = { ok: true } | { ok: false; reason: string };
+export type VinCheck = { ok: true } | { ok: false; reason: string; checkDigitOnly?: boolean };
 
 export function checkVin(raw: string): VinCheck {
   const vin = raw.trim().toUpperCase();
@@ -21,6 +21,14 @@ export function checkVin(raw: string): VinCheck {
   }
   const rem = sum % 11;
   const expected = rem === 10 ? "X" : String(rem);
-  if (vin[8] !== expected) return { ok: false, reason: `Check digit is ${vin[8]} but should be ${expected}. One character is probably mistyped.` };
+  if (vin[8] !== expected) return { ok: false, reason: `Check digit is ${vin[8]} but should be ${expected}. One character is probably mistyped.`, checkDigitOnly: true };
   return { ok: true };
+}
+
+const MAKE_ACRONYMS = new Set(["BMW", "GMC", "MINI", "RAM", "AMC", "SRT", "VW"]);
+/** vPIC answers makes in capitals ("TOYOTA", "MERCEDES-BENZ"). Shows them the normal way. */
+export function displayMake(make: string): string {
+  return make.trim().split(/(\s+|-)/)
+    .map((w) => (/^[\s-]*$/.test(w) ? w : MAKE_ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+    .join("");
 }

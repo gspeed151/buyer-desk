@@ -10,11 +10,12 @@ import { db, getSettings } from "@/lib/db";
 export interface BuildSheetRequest {
   vin: string;
   year: number | null;
+  make?: string;
   model: string;
 }
 
 export async function buildSheet(req: BuildSheetRequest): Promise<SheetData> {
-  return prepareSheet(db(), { vin: req.vin || null, year: req.year, model: req.model || null });
+  return prepareSheet(db(), { vin: req.vin || null, year: req.year, make: req.make || null, model: req.model || null });
 }
 
 export interface SaveCaseRequest {

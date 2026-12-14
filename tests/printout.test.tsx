@@ -248,3 +248,49 @@ describe("NHTSA recalls by year, make and model", () => {
     expect(html(b)).toContain("05V999000");
   });
 });
+
+describe("Any make decodes (not just Nissan)", () => {
+  const toyotaVpic = () => ({
+    Count: 1, Message: "Results returned successfully",
+    Results: [{ ModelYear: "2016", Make: "TOYOTA", Model: "Camry", Trim: "SE", Series: "", BodyClass: "Sedan/Saloon", DriveType: "FWD/Front-Wheel Drive", DisplacementL: "2.5", EngineCylinders: "4", EngineModel: "2AR-FE", TransmissionStyle: "Automatic", PlantCity: "GEORGETOWN", ErrorCode: "0", ErrorText: "0 - VIN decoded clean." }],
+  });
+  const CAMRY_VIN = withCheckDigit("4T1BF1FK0GU123456");
+
+  it("decodes a Toyota, pulls its recalls and says the catalog is Nissan only", async () => {
+    const recallCalls: string[] = [];
+    const { f } = stubFetch({ vpic: toyotaVpic, recalls: () => { recallCalls.push("x"); return { Count: 0, results: [] }; } });
+    const d = await prepareSheet(db, { vin: CAMRY_VIN }, { fetch: f });
+    expect(d.make).toBe("Toyota");
+    expect(d.model).toBe("Camry");
+    expect(d.year).toBe(2016);
+    expect(d.inCatalog).toBe(false);
+    expect(d.issues).toEqual([]);
+    expect(recallCalls).toHaveLength(1);
+    expect(d.notes.join(" ")).toMatch(/Toyota is not in the issue catalog/);
+    const out = html(d);
+    expect(out).toContain("2016 Toyota Camry");
+    expect(out).toContain("not in catalog yet");
+    expect(out).toContain("General checklist");
+  });
+
+  it("uses a typed make when there is no VIN", async () => {
+    const d = await prepareSheet(db, { year: 2019, make: "ford", model: "F-150" }, { offline: true });
+    expect(d.make).toBe("Ford");
+    expect(d.inCatalog).toBe(false);
+  });
+
+  it("still decodes when only the check digit is off, with a warning", async () => {
+    const bad = CAMRY_VIN.slice(0, 8) + (CAMRY_VIN[8] === "1" ? "2" : "1") + CAMRY_VIN.slice(9);
+    const { f } = stubFetch({ vpic: toyotaVpic, recalls: () => ({ Count: 0, results: [] }) });
+    const d = await prepareSheet(db, { vin: bad }, { fetch: f });
+    expect(d.vin).toBe(bad);
+    expect(d.model).toBe("Camry");
+    expect(d.notes.join(" ")).toMatch(/Decoded anyway/);
+  });
+
+  it("still refuses a VIN with I, O or Q", async () => {
+    const d = await prepareSheet(db, { vin: "4T1BF1FK0GU12345O" }, { offline: true });
+    expect(d.vin).toBeNull();
+    expect(d.notes.join(" ")).toMatch(/VIN not used/);
+  });
+});
