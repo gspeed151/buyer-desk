@@ -10,11 +10,11 @@ describe("VIN check digit", () => {
 
 describe("money and settings", () => {
   it("formats cents", () => expect(formatCents(405_000)).toBe("$4,050"));
-  it("default settings parse and keep practice mode on", () => {
+  it("default settings parse and use real records (store approved AI use)", () => {
     const s = defaultSettings();
     expect(settingsSchema.parse(s)).toEqual(s);
-    expect(s.general.practiceMode).toBe(true);
-    expect(s.general.storeAiApproved).toBe(false);
+    expect(s.general.practiceMode).toBe(false);
+    expect(s.general.storeAiApproved).toBe(true);
     expect(s.pay.frontMinCents.value).toBe(30_000);
   });
 });

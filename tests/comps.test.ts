@@ -156,7 +156,7 @@ describe("market comps hub", () => {
   });
 
   it("saves a comp without contact details and shows it for that car", async () => {
-    saveComp(db, { sourceType: "Facebook Marketplace", url: "javascript:alert(1)", year: 2019, make: "Nissan", model: "Altima", miles: 61_000, askingCents: 1_750_000, notes: "Call Bob 425-555-0199 or bob@example.com, new tires", dateSeen: "2026-12-13", isPractice: true });
+    saveComp(db, { sourceType: "Facebook Marketplace", url: "javascript:alert(1)", year: 2019, make: "Nissan", model: "Altima", miles: 61_000, askingCents: 1_750_000, notes: "Call Bob 425-555-0199 or bob@example.com, new tires", dateSeen: "2026-12-13", isPractice: false });
     const row = db.select().from(s.comps).all().find((c) => c.sourceType === "Facebook Marketplace")!;
     expect(row.url).toBeNull();
     expect(row.notes).not.toMatch(/555|example\.com/);

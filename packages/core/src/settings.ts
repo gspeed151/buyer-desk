@@ -50,8 +50,9 @@ export const settingsSchema = z.object({
     zip: z.string().default(""),
     radiusMiles: z.number().int().default(100),
     timezone: z.string().default("America/Los_Angeles"),
-    practiceMode: z.boolean().default(true),
-    storeAiApproved: z.boolean().default(false),
+    practiceMode: z.boolean().default(false),
+    // Victor (the store) approved AI use 2026-12-14. Set false to go back to practice data.
+    storeAiApproved: z.boolean().default(true),
     // Politeness floor for every outside request (AGENTS.md: 3 seconds per domain minimum).
     minSecondsBetweenRequests: z.number().min(0).default(3),
   }),
